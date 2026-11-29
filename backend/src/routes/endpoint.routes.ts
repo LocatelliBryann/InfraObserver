@@ -6,6 +6,7 @@ import {
   endpointController,
   monitoredDirectoriesController,
   requireAuth,
+  requireEndpointAccess,
 } from "../config/dependencies";
 import { requireSameOrigin } from "../middlewares/same-origin.middleware";
 
@@ -19,12 +20,14 @@ endpointRouter.post("/register", authenticateAgent, (req, res) => {
   void endpointController.register(req, res);
 });
 
-endpointRouter.post("/:id/revoke", requireSameOrigin, requireAuth, (req, res) => {
+const ownEndpoint = requireEndpointAccess("params", "id");
+
+endpointRouter.post("/:id/revoke", requireSameOrigin, requireAuth, ownEndpoint, (req, res) => {
   void agentEnrollmentController.revokeEndpoint(req, res);
 });
 
 // RF10: pastas monitoradas do PC, definidas pelo dashboard.
-endpointRouter.get("/:id/monitored-directories", requireAuth, (req, res) => {
+endpointRouter.get("/:id/monitored-directories", requireAuth, ownEndpoint, (req, res) => {
   void monitoredDirectoriesController.get(req, res);
 });
 
@@ -32,6 +35,7 @@ endpointRouter.put(
   "/:id/monitored-directories",
   requireSameOrigin,
   requireAuth,
+  ownEndpoint,
   (req, res) => {
     void monitoredDirectoriesController.configure(req, res);
   },

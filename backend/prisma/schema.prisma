@@ -65,6 +65,7 @@ model Client {
 
   endpoints        Endpoint[]
   enrollmentTokens EnrollmentToken[]
+  users            User[]
 
   @@map("client")
 }
@@ -160,17 +161,22 @@ model Alert {
   @@map("alert")
 }
 
-// Usuário do dashboard. Hoje só existe o papel ADMIN; o multi-cliente
-// acrescenta o papel CLIENT e a ligação com o cliente (model Client).
+// Usuário do dashboard: o administrador (ADMIN) ou o usuário de um cliente
+// (CLIENT), que só enxerga os dados do próprio cliente.
 model User {
   id           Int       @id @default(autoincrement())
   email        String    @unique
   name         String
   passwordHash String
+  // ADMIN: dono do sistema, vê todos os clientes.
+  // CLIENT: usuário de um cliente; vê só os dados do próprio cliente.
   role         String    @default("ADMIN")
+  clientId     Int?
+  client       Client?   @relation(fields: [clientId], references: [id], onDelete: Cascade)
   lastLoginAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
+  @@index([clientId])
   @@map("user")
 }

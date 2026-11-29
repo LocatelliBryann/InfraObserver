@@ -6,7 +6,9 @@ import { getJwtSecret } from "../../src/config/auth";
 import type { UserRecord } from "../../src/repositories/user.repository";
 import {
   AuthService,
+  EmailInUseError,
   InvalidCredentialsError,
+  UserNotFoundError,
 } from "../../src/services/auth.service";
 
 const PASSWORD = "senha-correta-123";
@@ -19,6 +21,7 @@ function createUser(overrides: Partial<UserRecord> = {}): UserRecord {
     name: "Admin",
     passwordHash,
     role: "ADMIN",
+    clientId: null,
     lastLoginAt: null,
     ...overrides,
   };
@@ -33,6 +36,8 @@ function createRepository(user: UserRecord | null = createUser()) {
       createUser({ ...data, id }),
     ),
     updateLastLogin: vi.fn().mockResolvedValue(user),
+    findByClientId: vi.fn().mockResolvedValue([]),
+    delete: vi.fn().mockResolvedValue(undefined),
   };
 }
 
@@ -54,6 +59,7 @@ describe("AuthService", () => {
         email: "admin@infraobserver.com.br",
         name: "Admin",
         role: "ADMIN",
+        clientId: null,
       });
       expect(result.user).not.toHaveProperty("passwordHash");
 
@@ -185,6 +191,93 @@ describe("AuthService", () => {
         7,
         expect.objectContaining({ name: "Admin Novo" }),
       );
+    });
+  });
+
+  describe("multi-cliente", () => {
+    const clientUser = createUser({
+      id: 20,
+      email: "banca@cliente.com.br",
+      role: "CLIENT",
+      clientId: 3,
+    });
+
+    it("should put the client in the session of a client user", async () => {
+      const service = new AuthService(createRepository(clientUser));
+      const token = service.signToken({ id: 20, role: "CLIENT" });
+
+      await expect(service.verifySession(token)).resolves.toMatchObject({
+        id: 20,
+        role: "CLIENT",
+        clientId: 3,
+      });
+    });
+
+    it("should refuse the session of a client user without a client", async () => {
+      const orphan = createUser({ id: 21, role: "CLIENT", clientId: null });
+      const service = new AuthService(createRepository(orphan));
+      const token = service.signToken({ id: 21, role: "CLIENT" });
+
+      await expect(service.verifySession(token)).resolves.toBeNull();
+    });
+
+    it("should create a client user with a hashed password", async () => {
+      const repository = createRepository(null);
+      const service = new AuthService(repository);
+
+      const user = await service.createClientUser(3, {
+        email: "banca@cliente.com.br",
+        name: "Banca",
+        password: "senha-da-banca-123",
+      });
+
+      const saved = repository.create.mock.calls[0][0];
+      expect(saved).toMatchObject({ role: "CLIENT", clientId: 3 });
+      expect(bcrypt.compareSync("senha-da-banca-123", saved.passwordHash)).toBe(true);
+      expect(user).not.toHaveProperty("passwordHash");
+    });
+
+    it("should refuse an e-mail that is already in use", async () => {
+      const service = new AuthService(createRepository());
+
+      await expect(
+        service.createClientUser(3, {
+          email: "admin@infraobserver.com.br",
+          name: "Outro",
+          password: "senha-da-banca-123",
+        }),
+      ).rejects.toBeInstanceOf(EmailInUseError);
+    });
+
+    it("should list only the client users", async () => {
+      const repository = createRepository();
+      repository.findByClientId.mockResolvedValue([clientUser]);
+      const service = new AuthService(repository);
+
+      await expect(service.listClientUsers(3)).resolves.toEqual([
+        { id: 20, email: "banca@cliente.com.br", name: "Admin", lastLoginAt: null },
+      ]);
+    });
+
+    it("should delete a user only from its own client", async () => {
+      const repository = createRepository(clientUser);
+      const service = new AuthService(repository);
+
+      await expect(service.deleteClientUser(4, 20)).rejects.toBeInstanceOf(UserNotFoundError);
+      await service.deleteClientUser(3, 20);
+      expect(repository.delete).toHaveBeenCalledWith(20);
+    });
+
+    it("should not turn a client user into an administrator", async () => {
+      const service = new AuthService(createRepository(clientUser));
+
+      await expect(
+        service.upsertAdmin({
+          email: "banca@cliente.com.br",
+          name: "Banca",
+          password: "senha-da-banca-123",
+        }),
+      ).rejects.toBeInstanceOf(EmailInUseError);
     });
   });
 });

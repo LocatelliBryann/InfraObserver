@@ -3,6 +3,7 @@ import type { Request, Response } from "express";
 
 import { logger } from "../config/logger";
 import type { EndpointHealthService } from "../services/endpoint-health.service";
+import { scopeClientFilter } from "../utils/access-scope";
 import { endpointListQuerySchema } from "../utils/validation/query.schema";
 
 export class EndpointHealthController {
@@ -30,7 +31,9 @@ export class EndpointHealthController {
     }
 
     try {
-      const health = await this.service.findAll(query.data.clientId);
+      const health = await this.service.findAll(
+        scopeClientFilter(req.user, query.data.clientId),
+      );
 
       res.status(200).json({
         data: health.map(({ latestMetric, ...endpoint }) => ({

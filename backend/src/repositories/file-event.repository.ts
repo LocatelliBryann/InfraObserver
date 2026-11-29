@@ -1,3 +1,7 @@
+import {
+  clientIdCondition,
+  type ClientFilter,
+} from "../utils/validation/query.schema";
 import { prisma } from "../database/prisma";
 
 export interface FileEventFilters {
@@ -7,6 +11,7 @@ export interface FileEventFilters {
   to?: Date;
   eventTypes?: string[];
   search?: string;
+  clientId?: ClientFilter;
 }
 
 export interface FileEventRecord {
@@ -91,12 +96,14 @@ export class PrismaFileEventRepository
     to,
     eventTypes,
     search,
+    clientId,
   }: FileEventFilters) {
     const pattern = search ? escapeLikeBackslashes(search) : undefined;
 
     return prisma.fileEvent.findMany({
       where: {
         ...(endpointId ? { endpointId } : {}),
+        ...(clientId !== undefined ? { endpoint: clientIdCondition(clientId) } : {}),
         ...(eventTypes?.length ? { eventType: { in: eventTypes } } : {}),
         ...(search
           ? {
