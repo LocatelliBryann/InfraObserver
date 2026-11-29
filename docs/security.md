@@ -1,12 +1,13 @@
 # Segurança
 
-O dashboard e as consultas da API exigem login de administrador. Os agentes não fazem login: cada PC usa uma credencial própria (Bearer), recebida na instalação. Esta página descreve como cada parte é protegida.
+O dashboard e as consultas da API exigem login: do administrador, que vê tudo, ou de um usuário de cliente, que vê só o próprio cliente. Os agentes não fazem login: cada PC usa uma credencial própria (Bearer), recebida na instalação. Esta página descreve como cada parte é protegida.
 
 ## Quem acessa o quê
 
 | Quem | Como se identifica | O que pode fazer |
 |---|---|---|
 | Administrador | E-mail e senha, depois um cookie de sessão | Ver o dashboard, consultar a API, cadastrar clientes, gerar e revogar tokens de instalação e revogar o acesso de um PC |
+| Usuário de um cliente | E-mail e senha, depois um cookie de sessão (papel `CLIENT`, ligado a um cliente) | Ver o dashboard só com os PCs, métricas, eventos e alertas do próprio cliente; gerar e revogar tokens, baixar o instalador, configurar as pastas e revogar PCs desse cliente. Não cadastra clientes nem usuários |
 | Instalador do agente | Token de instalação do cliente (`ioe_...`) | Só trocar o token por uma credencial (`POST /api/v1/agents/enroll`) |
 | Agente | Credencial própria do PC (`ioa_...`) ou, nos agentes antigos, um token da lista `AGENT_TOKENS` | Registrar o próprio endpoint e enviar métricas e eventos dele (`POST`) |
 | Qualquer pessoa | Nada | Abrir a tela de login e o `/health` |
@@ -37,6 +38,20 @@ sequenceDiagram
 | Cookie | `httpOnly` (o JavaScript da página não lê), `SameSite=Strict` e `Secure` em produção (só HTTPS) | `controllers/auth.controller.ts` |
 | Validação da sessão | Assinatura, validade e existência do usuário a cada requisição. Usuário apagado perde o acesso na hora | `middlewares/require-auth.middleware.ts` |
 | Derrubar todas as sessões | Trocar o `JWT_SECRET` no `.env` da VM e reiniciar o backend | — |
+
+## Multi-cliente
+
+O administrador cria, na página Clientes, os usuários de cada cliente. O isolamento é feito no backend, não na tela:
+
+| Regra | Como funciona | Onde está |
+|---|---|---|
+| Papel na sessão | O JWT leva o id do usuário; a cada requisição o backend busca o papel e o `clientId` no banco. Usuário `CLIENT` sem cliente não entra | `services/auth.service.ts` (`verifySession`) |
+| Listas | Para o usuário de cliente, o filtro `clientId` vem da sessão e ignora o da URL (`?clientId=2` não mostra o cliente 2) | `utils/access-scope.ts` (`scopeClientFilter`) |
+| Recurso de outro cliente | PC, métricas, eventos, alertas, pastas, tokens e revogação de outro cliente respondem `404`, como se não existissem, para não revelar o que há nos outros clientes | `middlewares/access.middleware.ts` |
+| Só administrador | Cadastrar clientes e criar ou remover usuários respondem `403` para o usuário de cliente | `requireAdmin` em `routes/client.routes.ts` |
+| Remover o usuário | As sessões dele caem na próxima requisição; apagar o cliente apaga os usuários dele | `onDelete: Cascade` em `prisma/schema.prisma` |
+
+O botão "Baixar instalador" gera um `Instalar-InfraObserver-<cliente>.cmd` com o token de instalação embutido. Ele pede administrador, baixa o instalador da última release do GitHub, confere o SHA-256 informado pelo backend e instala em silêncio. Quem tem o arquivo pode instalar PCs no cliente, então ele deve ser tratado como o token: entregar só a quem vai instalar e revogar o token se vazar.
 
 ## Tokens dos agentes
 
@@ -131,7 +146,8 @@ docker compose -f docker-compose.prod.yml exec backend \
 
 A senha é pedida no terminal, sem aparecer na tela nem ficar no histórico do shell.
 
+Usuários de cliente (por exemplo, um login para a banca) são criados pelo administrador no dashboard: Clientes → escolher o cliente → "Usuários do cliente". O comando `create-admin` não aceita o e-mail de um usuário de cliente.
+
 ## Próximos passos
 
-- **Multi-cliente:** a tabela de clientes, a ligação de cada PC com o cliente e o filtro `clientId` nas consultas já existem. Falta o papel `CLIENT` no usuário, para que cada cliente faça login e veja só os próprios PCs (o filtro passa a vir da sessão, e não da URL).
 - **MFA (TOTP)** para o administrador.

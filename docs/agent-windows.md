@@ -22,6 +22,12 @@ Para conferir o arquivo baixado, compare o SHA-256 com o `.sha256` publicado na 
 Get-FileHash .\InfraObserverAgentSetup-1.5.0.exe -Algorithm SHA256
 ```
 
+### Instalador do cliente (.cmd)
+
+Na página Clientes, o botão **Baixar instalador** de um token ativo gera o arquivo `Instalar-InfraObserver-<cliente>.cmd`. No PC, basta dar dois cliques: ele pede permissão de administrador, baixa o instalador da última release, confere o SHA-256 e roda a instalação silenciosa já com o servidor e o token do cliente. O usuário de um cliente também pode baixar esse arquivo pelo próprio login.
+
+O arquivo leva o token de instalação. Entregue só a quem vai instalar e, se ele vazar, revogue o token no dashboard (os PCs já instalados continuam funcionando).
+
 ### Instalação silenciosa
 
 Para instalar em vários computadores (script, GPO ou ferramenta de gestão), sem nenhuma janela:
