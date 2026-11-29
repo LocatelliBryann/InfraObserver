@@ -8,6 +8,7 @@ import {
   EnrollmentTokenNotRevealableError,
   type ClientService,
 } from "../services/client.service";
+import { canAccessClient } from "../utils/access-scope";
 import {
   createClientSchema,
   createEnrollmentTokenSchema,
@@ -35,9 +36,14 @@ export class ClientController {
     private readonly log: Logger = logger,
   ) {}
 
-  async findAll(_req: Request, res: Response): Promise<void> {
+  async findAll(req: Request, res: Response): Promise<void> {
     try {
-      res.status(200).json({ data: await this.service.findAll() });
+      const clients = await this.service.findAll();
+
+      // O usuário de cliente vê só o próprio cliente.
+      res.status(200).json({
+        data: clients.filter((client) => canAccessClient(req.user, client.id)),
+      });
     } catch (error) {
       this.fail(res, error);
     }

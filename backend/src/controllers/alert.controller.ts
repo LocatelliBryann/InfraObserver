@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 
 import type { AlertService } from "../services/alert.service";
+import { scopeClientFilter } from "../utils/access-scope";
 import { alertQuerySchema } from "../utils/validation/query.schema";
 
 export class AlertController {
@@ -25,7 +26,10 @@ export class AlertController {
     }
 
     try {
-      const alerts = await this.service.findMany(query.data);
+      const alerts = await this.service.findMany({
+        ...query.data,
+        clientId: scopeClientFilter(req.user, query.data.clientId),
+      });
 
       res.status(200).json(alerts);
     } catch {

@@ -4,11 +4,12 @@ import {
   authenticateAgent,
   metricController,
   requireAuth,
+  requireEndpointAccess,
 } from "../config/dependencies";
 
 const metricRouter = Router();
 
-metricRouter.get("/", requireAuth, (req, res) => {
+metricRouter.get("/", requireAuth, requireEndpointAccess("query", "endpointId"), (req, res) => {
   void metricController.findRecent(req, res);
 });
 

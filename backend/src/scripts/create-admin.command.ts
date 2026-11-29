@@ -1,4 +1,4 @@
-import type { AuthService } from "../services/auth.service";
+import { EmailInUseError, type AuthService } from "../services/auth.service";
 import { createAdminSchema } from "../utils/validation/auth.schema";
 
 export interface CreateAdminArgs {
@@ -64,7 +64,20 @@ export async function runCreateAdmin(
     return 1;
   }
 
-  const { user, created } = await deps.authService.upsertAdmin(input.data);
+  let result: Awaited<ReturnType<AuthService["upsertAdmin"]>>;
+
+  try {
+    result = await deps.authService.upsertAdmin(input.data);
+  } catch (error) {
+    if (error instanceof EmailInUseError) {
+      deps.print(`O e-mail ${input.data.email} já é de um usuário de cliente.`);
+      return 1;
+    }
+
+    throw error;
+  }
+
+  const { user, created } = result;
 
   deps.print(
     created

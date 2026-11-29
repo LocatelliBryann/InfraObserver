@@ -4,6 +4,8 @@ import { Building2, Check, Copy, KeyRound, Monitor, Plus } from "lucide-react";
 import { Link } from "react-router";
 
 import { ClientDirectoriesPanel } from "./ClientDirectoriesPanel";
+import { ClientUsersPanel } from "./ClientUsersPanel";
+import { DownloadInstallerButton } from "./DownloadInstallerButton";
 import { EmptyState } from "./EmptyState";
 import { RevokeAccessButton } from "./EndpointHealthSection";
 
@@ -83,6 +85,9 @@ interface ClientsSectionProps {
   endpoints?: Endpoint[];
   health?: EndpointHealth[];
   onRevokeEndpoint?: (endpointId: number) => Promise<void>;
+  // Multi-cliente: só o administrador cria clientes e usuários. O usuário de
+  // um cliente vê só o próprio (o backend já filtra).
+  canManageClients?: boolean;
 }
 
 const NO_ENDPOINTS: Endpoint[] = [];
@@ -119,6 +124,7 @@ export function ClientsSection({
   endpoints = NO_ENDPOINTS,
   health = NO_HEALTH,
   onRevokeEndpoint,
+  canManageClients = true,
 }: ClientsSectionProps) {
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
   const [name, setName] = useState("");
@@ -160,6 +166,7 @@ export function ClientsSection({
 
       <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <div className="min-w-0 io-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          {canManageClients && (
           <form onSubmit={handleSubmit} className="flex gap-2" noValidate>
             <label htmlFor="new-client-name" className="sr-only">
               Nome do cliente
@@ -184,13 +191,15 @@ export function ClientsSection({
             </button>
           </form>
 
+          )}
+
           {formError && (
             <p role="alert" className="mt-2 text-xs text-rose-400">
               {formError}
             </p>
           )}
 
-          <div className="mt-5">
+          <div className={canManageClients ? "mt-5" : undefined}>
             {loading && clients.length === 0 ? (
               <p className="text-sm text-slate-400">Carregando clientes...</p>
             ) : error ? (
@@ -253,6 +262,10 @@ export function ClientsSection({
               client={selectedClient}
               onChanged={onChanged}
             />
+
+            {canManageClients && (
+              <ClientUsersPanel key={`users-${selectedClient.id}`} client={selectedClient} />
+            )}
           </div>
         ) : (
           <div className="min-w-0 io-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
@@ -467,7 +480,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
         </div>
       </div>
 
-      {created && <CreatedTokenNotice created={created} />}
+      {created && <CreatedTokenNotice created={created} clientName={client.name} />}
 
       {error && (
         <p role="alert" className="mt-3 text-xs text-rose-400">
@@ -540,6 +553,12 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
                               reveal={() => clientsService.revealEnrollmentToken(client.id, token.id)}
                             />
 
+                            <DownloadInstallerButton
+                              clientName={client.name}
+                              ariaLabel={`Baixar o instalador com o token ${token.prefix}`}
+                              getToken={() => clientsService.revealEnrollmentToken(client.id, token.id)}
+                            />
+
                             <RevealCopyButton
                               label="Copiar comando"
                               ariaLabel={`Copiar o comando de instalação do token ${token.prefix}`}
@@ -586,7 +605,13 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
   );
 }
 
-function CreatedTokenNotice({ created }: { created: CreatedEnrollmentToken }) {
+function CreatedTokenNotice({
+  created,
+  clientName,
+}: {
+  created: CreatedEnrollmentToken;
+  clientName: string;
+}) {
   const command = silentInstallCommand(getServerUrl(), created.token);
 
   return (
@@ -598,6 +623,17 @@ function CreatedTokenNotice({ created }: { created: CreatedEnrollmentToken }) {
         Token gerado. Ele serve para todos os PCs deste cliente e pode ser
         copiado de novo pela lista enquanto estiver ativo.
       </p>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <DownloadInstallerButton
+          clientName={clientName}
+          getToken={() => Promise.resolve(created.token)}
+        />
+        <span className="text-xs text-slate-400">
+          Dois cliques no PC: pede administrador, baixa a versão oficial, confere o
+          SHA-256 e instala já ligado a {clientName}.
+        </span>
+      </div>
 
       <CopyField label="Token de instalação" value={created.token} />
       <CopyField label="Instalação silenciosa (como administrador; ajuste o nome do arquivo baixado)" value={command} />
