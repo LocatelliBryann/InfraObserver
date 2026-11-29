@@ -5,6 +5,13 @@ export interface AuthUser {
   email: string;
   name: string;
   role: string;
+  // Só no papel CLIENT: o cliente cujos dados o usuário enxerga.
+  clientId?: number | null;
+}
+
+// Usuário de um cliente: vê só o próprio cliente e não cria clientes nem usuários.
+export function isClientUser(user: AuthUser | null | undefined): boolean {
+  return user?.role === "CLIENT";
 }
 
 interface UserResponse {
