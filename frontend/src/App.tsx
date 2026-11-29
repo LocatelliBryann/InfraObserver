@@ -7,6 +7,7 @@ import {
   useSearchParams,
 } from "react-router";
 
+import { useAuth } from "./auth/AuthContext";
 import { UserMenu } from "./auth/UserMenu";
 import { Backdrop } from "./components/Backdrop";
 import { BrandMark } from "./components/BrandMark";
@@ -31,6 +32,7 @@ import {
   parseClientFilter,
   type ClientFilter,
 } from "./services/clientFilter";
+import { isClientUser } from "./services/authService";
 import { endpointsService } from "./services/endpointsService";
 import {
   EMPTY_FILE_EVENT_FILTERS,
@@ -45,10 +47,13 @@ function App() {
   const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const onClientsPage = pathname === ROUTES.clients;
+  // Usuário de um cliente: o backend já devolve só os dados dele, então não há
+  // filtro por cliente nem cadastro de clientes.
+  const clientUser = isClientUser(useAuth()?.user);
 
   // Filtro por cliente do dashboard (?cliente=3 ou ?cliente=sem). A página de
   // clientes sempre vê todos os PCs.
-  const clientFilter = onClientsPage
+  const clientFilter = onClientsPage || clientUser
     ? undefined
     : parseClientFilter(searchParams.get(CLIENT_FILTER_PARAM));
 
@@ -322,7 +327,7 @@ function App() {
                   onSaveDirectories={saveMonitoredDirectories}
                   clients={clients}
                   clientFilter={clientFilter}
-                  onClientFilterChange={changeClientFilter}
+                  {...(clientUser ? {} : { onClientFilterChange: changeClientFilter })}
                 />
               }
             />
@@ -340,6 +345,7 @@ function App() {
                     endpoints={endpoints}
                     health={health}
                     onRevokeEndpoint={revokeEndpoint}
+                    canManageClients={!clientUser}
                   />
                 </div>
               }

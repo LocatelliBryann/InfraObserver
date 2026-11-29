@@ -45,6 +45,8 @@ import { AgentUpdateService } from "../services/agent-update.service";
 import { getAgentUpdateConfig } from "./agent-update";
 import { AgentEnrollmentController } from "../controllers/agent-enrollment.controller";
 import { ClientController } from "../controllers/client.controller";
+import { ClientUsersController } from "../controllers/client-users.controller";
+import { createRequireEndpointAccess } from "../middlewares/access.middleware";
 import { createAuthenticateAgent } from "../middlewares/agent-auth.middleware";
 import { createEnrollmentRateLimit } from "../middlewares/enrollment-rate-limit.middleware";
 import { PrismaClientRepository } from "../repositories/client.repository";
@@ -60,6 +62,11 @@ export const requireAuth = createRequireAuth(authService);
 export const loginRateLimit = createLoginRateLimit();
 
 const endpointRepository = new PrismaEndpointRepository();
+
+// Multi-cliente: o usuário de cliente só acessa PCs do próprio cliente.
+export const requireEndpointAccess = createRequireEndpointAccess((id) =>
+  endpointRepository.findById(id),
+);
 const endpointService = new EndpointService(endpointRepository);
 
 export const endpointController = new EndpointController(endpointService);
@@ -71,12 +78,14 @@ export const monitoredDirectoriesController = new MonitoredDirectoriesController
 
 // Clientes, tokens de instalação e credenciais dos agentes.
 const enrollmentTokenRepository = new PrismaEnrollmentTokenRepository();
-const clientService = new ClientService(
-  new PrismaClientRepository(),
-  enrollmentTokenRepository,
-);
+const clientRepository = new PrismaClientRepository();
+const clientService = new ClientService(clientRepository, enrollmentTokenRepository);
 
 export const clientController = new ClientController(clientService);
+export const clientUsersController = new ClientUsersController(
+  authService,
+  clientRepository,
+);
 
 const agentCredentialService = new AgentCredentialService(
   endpointRepository,

@@ -4,11 +4,12 @@ import {
   authenticateAgent,
   fileEventController,
   requireAuth,
+  requireEndpointAccess,
 } from "../config/dependencies";
 
 const fileEventRouter = Router();
 
-fileEventRouter.get("/", requireAuth, (req, res) => {
+fileEventRouter.get("/", requireAuth, requireEndpointAccess("query", "endpointId"), (req, res) => {
   void fileEventController.findRecent(req, res);
 });
 

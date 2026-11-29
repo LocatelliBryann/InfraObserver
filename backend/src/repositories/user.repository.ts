@@ -6,18 +6,24 @@ export interface UserRecord {
   name: string;
   passwordHash: string;
   role: string;
+  clientId: number | null;
   lastLoginAt: Date | null;
+}
+
+export interface CreateUserData {
+  email: string;
+  name: string;
+  passwordHash: string;
+  role: string;
+  clientId?: number | null;
 }
 
 export interface UserRepository {
   findByEmail(email: string): Promise<UserRecord | null>;
   findById(id: number): Promise<UserRecord | null>;
-  create(data: {
-    email: string;
-    name: string;
-    passwordHash: string;
-    role: string;
-  }): Promise<UserRecord>;
+  findByClientId(clientId: number): Promise<UserRecord[]>;
+  create(data: CreateUserData): Promise<UserRecord>;
+  delete(id: number): Promise<void>;
   updateCredentials(
     id: number,
     data: { name: string; passwordHash: string },
@@ -34,13 +40,19 @@ export class PrismaUserRepository implements UserRepository {
     return prisma.user.findUnique({ where: { id } });
   }
 
-  create(data: {
-    email: string;
-    name: string;
-    passwordHash: string;
-    role: string;
-  }) {
+  findByClientId(clientId: number) {
+    return prisma.user.findMany({
+      where: { clientId },
+      orderBy: { name: "asc" },
+    });
+  }
+
+  create(data: CreateUserData) {
     return prisma.user.create({ data });
+  }
+
+  async delete(id: number) {
+    await prisma.user.delete({ where: { id } });
   }
 
   updateCredentials(

@@ -10,7 +10,13 @@ import {
   silentInstallCommand,
 } from "../../src/components/ClientsSection";
 import { ApiError } from "../../src/services/apiClient";
+import {
+  fetchLatestInstaller,
+  InstallerUnavailableError,
+  saveTextFile,
+} from "../../src/services/agentInstaller";
 import { clientsService } from "../../src/services/clientsService";
+import { clientUsersService } from "../../src/services/clientUsersService";
 
 vi.mock("../../src/services/monitoredDirectoriesService", async (importOriginal) => {
   const original =
@@ -28,6 +34,31 @@ vi.mock("../../src/services/monitoredDirectoriesService", async (importOriginal)
       }),
       saveClient: vi.fn(),
     },
+  };
+});
+
+vi.mock("../../src/services/clientUsersService", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../../src/services/clientUsersService")>();
+
+  return {
+    ...original,
+    clientUsersService: {
+      list: vi.fn().mockResolvedValue([]),
+      create: vi.fn(),
+      remove: vi.fn(),
+    },
+  };
+});
+
+vi.mock("../../src/services/agentInstaller", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../../src/services/agentInstaller")>();
+
+  return {
+    ...original,
+    fetchLatestInstaller: vi.fn(),
+    saveTextFile: vi.fn(),
   };
 });
 
@@ -106,6 +137,70 @@ describe("ClientsSection", () => {
       activeToken,
       revokedToken,
     ]);
+    vi.mocked(clientUsersService.list).mockResolvedValue([]);
+  });
+
+  it("baixa o instalador do cliente com o token embutido", async () => {
+    const user = userEvent.setup();
+    vi.mocked(clientsService.revealEnrollmentToken).mockResolvedValue("ioe_TokenDeNovo");
+    vi.mocked(fetchLatestInstaller).mockResolvedValue({
+      version: "1.12.0",
+      url: "https://github.com/o/r/releases/download/v1.12.0/InfraObserverAgentSetup.exe",
+      sha256: "ABC123",
+    });
+    renderSection();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Baixar o instalador com o token ioe_AbCdEfGh",
+      }),
+    );
+
+    expect(await screen.findByText("Baixado")).toBeInTheDocument();
+    expect(clientsService.revealEnrollmentToken).toHaveBeenCalledWith(1, 10);
+
+    const [fileName, content] = vi.mocked(saveTextFile).mock.calls[0];
+
+    expect(fileName).toBe("Instalar-InfraObserver-Contabilidade-Silva.cmd");
+    expect(content).toContain("-Verb RunAs");
+    expect(content).toContain("-EncodedCommand ");
+  });
+
+  it("avisa quando não há instalador publicado", async () => {
+    const user = userEvent.setup();
+    vi.mocked(clientsService.revealEnrollmentToken).mockResolvedValue("ioe_TokenDeNovo");
+    vi.mocked(fetchLatestInstaller).mockRejectedValue(new InstallerUnavailableError());
+    renderSection();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Baixar o instalador com o token ioe_AbCdEfGh",
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Ainda não há instalador publicado",
+    );
+    expect(saveTextFile).not.toHaveBeenCalled();
+  });
+
+  it("usuário de cliente não cadastra clientes nem usuários", async () => {
+    renderSection({ clients: [clients[0]], canManageClients: false });
+
+    expect(await screen.findByRole("list", { name: "Tokens de instalação" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Adicionar" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Usuários do cliente/)).not.toBeInTheDocument();
+    expect(clientUsersService.list).not.toHaveBeenCalled();
+  });
+
+  it("administrador vê os usuários do cliente", async () => {
+    vi.mocked(clientUsersService.list).mockResolvedValue([
+      { id: 5, email: "banca@catolica.br", name: "Banca", lastLoginAt: null },
+    ]);
+    renderSection();
+
+    expect(await screen.findByText("banca@catolica.br · Ainda não entrou")).toBeInTheDocument();
+    expect(clientUsersService.list).toHaveBeenCalledWith(1);
   });
 
   it("lista os clientes e os tokens do primeiro", async () => {

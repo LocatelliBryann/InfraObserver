@@ -29,6 +29,7 @@ function getDummyPasswordHash(): Promise<string> {
 
 export const USER_ROLES = {
   admin: "ADMIN",
+  client: "CLIENT",
 } as const;
 
 export interface SessionUser {
@@ -36,11 +37,32 @@ export interface SessionUser {
   email: string;
   name: string;
   role: string;
+  // Só no papel CLIENT: o cliente cujos dados o usuário enxerga.
+  clientId: number | null;
+}
+
+export interface ClientUserView {
+  id: number;
+  email: string;
+  name: string;
+  lastLoginAt: Date | null;
 }
 
 export class InvalidCredentialsError extends Error {
   constructor() {
     super("Invalid email or password");
+  }
+}
+
+export class EmailInUseError extends Error {
+  constructor() {
+    super("Email already in use");
+  }
+}
+
+export class UserNotFoundError extends Error {
+  constructor() {
+    super("User not found");
   }
 }
 
@@ -50,6 +72,16 @@ function toSessionUser(user: UserRecord): SessionUser {
     email: user.email,
     name: user.name,
     role: user.role,
+    clientId: user.role === USER_ROLES.client ? user.clientId : null,
+  };
+}
+
+function toClientUserView(user: UserRecord): ClientUserView {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    lastLoginAt: user.lastLoginAt,
   };
 }
 
@@ -114,7 +146,12 @@ export class AuthService {
 
     const user = await this.users.findById(userId);
 
-    return user ? toSessionUser(user) : null;
+    // Usuário de cliente sem cliente (apagado) não entra.
+    if (!user || (user.role === USER_ROLES.client && user.clientId === null)) {
+      return null;
+    }
+
+    return toSessionUser(user);
   }
 
   // Cria o administrador ou, se o e-mail já existir, troca o nome e a senha.
@@ -123,6 +160,11 @@ export class AuthService {
   ): Promise<{ user: SessionUser; created: boolean }> {
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
     const existing = await this.users.findByEmail(input.email);
+
+    // O comando de administrador não transforma usuário de cliente em admin.
+    if (existing && existing.role !== USER_ROLES.admin) {
+      throw new EmailInUseError();
+    }
 
     if (existing) {
       const updated = await this.users.updateCredentials(existing.id, {
@@ -141,5 +183,43 @@ export class AuthService {
     });
 
     return { user: toSessionUser(created), created: true };
+  }
+
+  // Usuários de um cliente, criados pelo administrador na página Clientes.
+  async listClientUsers(clientId: number): Promise<ClientUserView[]> {
+    const users = await this.users.findByClientId(clientId);
+
+    return users
+      .filter((user) => user.role === USER_ROLES.client)
+      .map(toClientUserView);
+  }
+
+  async createClientUser(
+    clientId: number,
+    input: CreateAdminInput,
+  ): Promise<ClientUserView> {
+    if (await this.users.findByEmail(input.email)) {
+      throw new EmailInUseError();
+    }
+
+    const created = await this.users.create({
+      email: input.email,
+      name: input.name,
+      passwordHash: await bcrypt.hash(input.password, BCRYPT_ROUNDS),
+      role: USER_ROLES.client,
+      clientId,
+    });
+
+    return toClientUserView(created);
+  }
+
+  async deleteClientUser(clientId: number, userId: number): Promise<void> {
+    const user = await this.users.findById(userId);
+
+    if (!user || user.role !== USER_ROLES.client || user.clientId !== clientId) {
+      throw new UserNotFoundError();
+    }
+
+    await this.users.delete(userId);
   }
 }

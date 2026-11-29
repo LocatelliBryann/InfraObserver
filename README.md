@@ -229,9 +229,10 @@ No agente instalado pelo `setup.exe`, essas variáveis ficam em `C:\ProgramData\
 | `POST` | `/api/v1/agents/:agentId/config/status` | O agente informa as pastas que está monitorando e as que não existem no PC | Token do agente |
 | `GET` | `/api/v1/agent/update` | Versão que o agente deve instalar (URL do instalador e SHA-256); `204` se não houver | Token do agente |
 | `POST` | `/api/v1/agents/enroll` | Troca o token de instalação do cliente pela credencial do PC e registra o endpoint | Token de instalação |
-| `POST` | `/api/v1/auth/login` | Login do administrador (grava o cookie de sessão) | — |
+| `POST` | `/api/v1/auth/login` | Login do administrador ou de um usuário de cliente (grava o cookie de sessão) | — |
 | `POST` | `/api/v1/auth/logout` | Encerra a sessão | — |
-| `GET` | `/api/v1/auth/me` | Usuário da sessão atual | Sessão |
+| `GET` | `/api/v1/auth/me` | Usuário da sessão atual (`role` `ADMIN` ou `CLIENT` e, no cliente, `clientId`) | Sessão |
+| `GET` | `/api/v1/agent/installer` | Última versão publicada do instalador (URL e SHA-256), usada pelo botão "Baixar instalador"; `204` se não houver | Sessão |
 | `GET` | `/api/v1/endpoints` | Lista os endpoints registrados, com o cliente · `clientId` (id ou `none`) | Sessão |
 | `GET` | `/api/v1/endpoints/health` | Status (online, alerta, offline) e última coleta de cada endpoint · `clientId` | Sessão |
 | `GET` | `/api/v1/metrics` | Histórico de métricas · `endpointId`, `from`, `to`, `limit` | Sessão |
@@ -241,7 +242,10 @@ No agente instalado pelo `setup.exe`, essas variáveis ficam em `C:\ProgramData\
 | `GET` | `/api/v1/endpoints/:id/monitored-directories` | Pastas do PC: de onde vêm (lista própria, cliente ou instalação), as que o agente monitora e as que não existem no PC | Sessão |
 | `PUT` | `/api/v1/endpoints/:id/monitored-directories` | `mode=inherit` (segue o cliente) ou `mode=custom` com `directories` (lista própria, até 20; vazia = nenhuma pasta) | Sessão |
 | `GET` | `/api/v1/clients` | Clientes, com o número de PCs e de tokens ativos | Sessão |
-| `POST` | `/api/v1/clients` | Cadastra um cliente (`name`) | Sessão |
+| `POST` | `/api/v1/clients` | Cadastra um cliente (`name`) | Sessão de administrador |
+| `GET` | `/api/v1/clients/:id/users` | Usuários do cliente (login de quem vê só esse cliente) | Sessão de administrador |
+| `POST` | `/api/v1/clients/:id/users` | Cria um usuário do cliente (`name`, `email`, `password` com 12+ caracteres); `409` se o e-mail já existe | Sessão de administrador |
+| `DELETE` | `/api/v1/clients/:id/users/:userId` | Remove o usuário do cliente (as sessões dele caem na hora) | Sessão de administrador |
 | `GET` | `/api/v1/clients/:id/monitored-directories` | Pastas que os PCs do cliente herdam e quantos têm lista própria | Sessão |
 | `PUT` | `/api/v1/clients/:id/monitored-directories` | `mode=installation` (cada PC usa as da instalação) ou `mode=custom` com `directories` (mesma lista para todos; vazia = só métricas) | Sessão |
 | `GET` | `/api/v1/clients/:id/enrollment-tokens` | Tokens de instalação do cliente (só o começo de cada um) | Sessão |
@@ -249,6 +253,8 @@ No agente instalado pelo `setup.exe`, essas variáveis ficam em `C:\ProgramData\
 | `POST` | `/api/v1/clients/:id/enrollment-tokens/:tokenId/reveal` | Devolve de novo um token de instalação ativo, para copiar | Sessão |
 | `POST` | `/api/v1/clients/:id/enrollment-tokens/:tokenId/revoke` | Revoga um token de instalação | Sessão |
 | `GET` | `/health` | Verificação de saúde da API | — |
+
+Com um usuário de cliente na sessão, todas as consultas com "Sessão" devolvem só os dados do cliente dele (o `clientId` vem da sessão, não da URL), e um recurso de outro cliente responde `404`.
 
 ## Observabilidade
 

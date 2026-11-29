@@ -1,10 +1,14 @@
 import { Router } from "express";
 
-import { alertController, requireAuth } from "../config/dependencies";
+import {
+  alertController,
+  requireAuth,
+  requireEndpointAccess,
+} from "../config/dependencies";
 
 const alertRouter = Router();
 
-alertRouter.get("/", requireAuth, (req, res) => {
+alertRouter.get("/", requireAuth, requireEndpointAccess("query", "endpointId"), (req, res) => {
   void alertController.findAll(req, res);
 });
 

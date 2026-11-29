@@ -11,6 +11,14 @@ import { MemoryRouter } from "react-router";
 import App from "../src/App";
 
 const filters = vi.hoisted(() => ({ received: [] as unknown[] }));
+const session = vi.hoisted(() => ({ user: null as null | { role: string; clientId?: number } }));
+
+vi.mock("../src/auth/AuthContext", () => ({
+  useAuth: () =>
+    session.user
+      ? { status: "authenticated", user: { id: 1, email: "a", name: "a", ...session.user } }
+      : null,
+}));
 
 vi.mock("../src/hooks/useEndpoints", () => ({
   useEndpoints: (clientFilter?: unknown) => {
@@ -146,6 +154,32 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: /Cliente Três/ })).toBeInTheDocument();
     expect(screen.queryByLabelText("Cliente")).not.toBeInTheDocument();
     expect(filters.received[filters.received.length - 1]).toBeUndefined();
+  });
+
+  it("usuário de cliente não vê o filtro por cliente nem o cadastro de clientes", () => {
+    session.user = { role: "CLIENT", clientId: 3 };
+
+    try {
+      renderApp("/?cliente=9");
+
+      expect(screen.queryByLabelText("Cliente")).not.toBeInTheDocument();
+      expect(filters.received[filters.received.length - 1]).toBeUndefined();
+    } finally {
+      session.user = null;
+    }
+  });
+
+  it("usuário de cliente abre a página do próprio cliente sem o botão de adicionar", () => {
+    session.user = { role: "CLIENT", clientId: 3 };
+
+    try {
+      renderApp("/clientes");
+
+      expect(screen.getByRole("button", { name: /Cliente Três/ })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Adicionar" })).not.toBeInTheDocument();
+    } finally {
+      session.user = null;
+    }
   });
 
   it("deve voltar ao dashboard numa rota desconhecida", () => {

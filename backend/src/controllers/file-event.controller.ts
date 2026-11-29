@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import type { FileEventService } from "../services/file-event.service";
 
+import { scopeClientFilter } from "../utils/access-scope";
 import { createFileEventSchema } from "../utils/validation/file-event.schema";
 import { fileEventQuerySchema } from "../utils/validation/query.schema";
 
@@ -70,6 +71,8 @@ export class FileEventController {
       const fileEvents = await this.service.findRecent({
         ...filters,
         eventTypes: eventType,
+        // Sem PC escolhido, o usuário de cliente vê só os do próprio cliente.
+        clientId: scopeClientFilter(req.user, undefined),
       });
 
       res.status(200).json(fileEvents);

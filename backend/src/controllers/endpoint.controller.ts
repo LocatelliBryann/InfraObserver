@@ -6,6 +6,7 @@ import {
 } from "../utils/validation/endpoint.schema";
 
 import type { EndpointService } from "../services/endpoint.service";
+import { scopeClientFilter } from "../utils/access-scope";
 import { endpointListQuerySchema } from "../utils/validation/query.schema";
 
 export class EndpointController {
@@ -33,7 +34,9 @@ export class EndpointController {
     }
 
     try {
-      const endpoints = await this.service.findAll(query.data.clientId);
+      const endpoints = await this.service.findAll(
+        scopeClientFilter(req.user, query.data.clientId),
+      );
 
       res.status(200).json({
         data: endpoints,

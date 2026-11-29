@@ -2,23 +2,45 @@ import { Router } from "express";
 
 import {
   clientController,
+  clientUsersController,
   monitoredDirectoriesController,
   requireAuth,
 } from "../config/dependencies";
+import { requireAdmin, requireClientAccess } from "../middlewares/access.middleware";
 import { requireSameOrigin } from "../middlewares/same-origin.middleware";
 
-// Cadastro de clientes e tokens de instalação (só administradores).
+// Clientes, tokens de instalação e pastas. O administrador vê todos e cria
+// clientes e usuários; o usuário de cliente só acessa o próprio cliente.
 const clientRouter = Router();
 
 clientRouter.use(requireAuth);
+clientRouter.use("/:clientId", requireClientAccess);
 
 clientRouter.get("/", (req, res) => {
   void clientController.findAll(req, res);
 });
 
-clientRouter.post("/", requireSameOrigin, (req, res) => {
+clientRouter.post("/", requireSameOrigin, requireAdmin, (req, res) => {
   void clientController.create(req, res);
 });
+
+// Usuários do cliente (login do cliente no dashboard).
+clientRouter.get("/:clientId/users", requireAdmin, (req, res) => {
+  void clientUsersController.list(req, res);
+});
+
+clientRouter.post("/:clientId/users", requireSameOrigin, requireAdmin, (req, res) => {
+  void clientUsersController.create(req, res);
+});
+
+clientRouter.delete(
+  "/:clientId/users/:userId",
+  requireSameOrigin,
+  requireAdmin,
+  (req, res) => {
+    void clientUsersController.remove(req, res);
+  },
+);
 
 clientRouter.get("/:clientId/enrollment-tokens", (req, res) => {
   void clientController.findEnrollmentTokens(req, res);
