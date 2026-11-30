@@ -1,0 +1,34 @@
+# Grafana Tempo: guarda os traces do backend (OpenTelemetry, docs/observability.md).
+# Modo monolítico, armazenamento em disco local e retenção de 3 dias.
+
+stream_over_http_enabled: true
+
+server:
+  http_listen_port: 3200
+  log_level: warn
+
+# Recebe os traces por OTLP/HTTP na rede interna do Docker (sem porta pública).
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        http:
+          endpoint: "0.0.0.0:4318"
+
+ingester:
+  max_block_duration: 5m
+
+compactor:
+  compaction:
+    block_retention: 72h
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
+
+usage_report:
+  reporting_enabled: false
