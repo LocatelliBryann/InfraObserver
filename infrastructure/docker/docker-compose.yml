@@ -21,5 +21,48 @@ services:
       timeout: 5s
       retries: 5
 
+  # --- Traces no ambiente local (opcional) ---
+  # docker compose --profile tracing up -d
+  # Backend: OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 no .env
+  # Grafana: http://localhost:3001 (sem login) → Explore → Tempo
+
+  tempo-init:
+    image: busybox:1.37.0
+    profiles: [tracing]
+    user: root
+    command: ["chown", "-R", "10001:10001", "/var/tempo"]
+    volumes:
+      - infraobserver_tempo_data:/var/tempo
+
+  tempo:
+    image: grafana/tempo:2.10.10
+    container_name: infraobserver-tempo
+    profiles: [tracing]
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    ports:
+      - "4318:4318"
+    volumes:
+      - ./monitoring/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - infraobserver_tempo_data:/var/tempo
+    depends_on:
+      tempo-init:
+        condition: service_completed_successfully
+
+  grafana:
+    image: grafana/grafana-oss:13.0.2
+    container_name: infraobserver-grafana
+    profiles: [tracing]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning/datasources/tempo.yml:/etc/grafana/provisioning/datasources/tempo.yml:ro
+    depends_on:
+      - tempo
+
 volumes:
   infraobserver_postgres_data:
+  infraobserver_tempo_data:

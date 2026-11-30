@@ -1,0 +1,26 @@
+apiVersion: 1
+
+# Traces do backend (OpenTelemetry). No Grafana: Explore → Tempo.
+datasources:
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: false
+    jsonData:
+      nodeGraph:
+        enabled: true
+      search:
+        hide: false
+      # Do trace para as métricas da mesma rota no Prometheus.
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "5m"
+        tags:
+          - key: http.route
+            value: route
+        queries:
+          - name: Requisições por minuto
+            query: sum(rate(http_requests_total{$$__tags}[1m]))
