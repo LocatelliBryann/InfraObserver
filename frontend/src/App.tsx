@@ -14,6 +14,7 @@ import { BrandMark } from "./components/BrandMark";
 import { ClientsSection } from "./components/ClientsSection";
 import { DashboardContent } from "./components/DashboardContent";
 import { DashboardHeader } from "./components/DashboardHeader";
+import { DevicesPage } from "./components/DevicesPage";
 import { PlatformStatus } from "./components/PlatformStatus";
 import { SidebarNavigation } from "./components/SidebarNavigation";
 import type { MetricPeriodKey } from "./config/metricPeriods";
@@ -38,6 +39,9 @@ import {
   EMPTY_FILE_EVENT_FILTERS,
   type FileEventFilters,
 } from "./services/fileEventsService";
+
+const DEVICES_PAGE_DESCRIPTION =
+  "Todos os PCs monitorados lado a lado, com o uso de CPU, memória e disco dos últimos 5 minutos.";
 
 const CLIENTS_PAGE_DESCRIPTION =
   "Cada cliente tem tokens de instalação. Um PC instalado com o token recebe uma credencial só dele, que pode ser revogada sem afetar os outros.";
@@ -283,7 +287,9 @@ function App() {
             onRefresh={refreshAllData}
             {...(onClientsPage
               ? { title: "Clientes", description: CLIENTS_PAGE_DESCRIPTION }
-              : {})}
+              : pathname === ROUTES.devices
+                ? { title: "Dispositivos", description: DEVICES_PAGE_DESCRIPTION }
+                : {})}
           />
 
           <Routes>
@@ -346,6 +352,19 @@ function App() {
                     health={health}
                     onRevokeEndpoint={revokeEndpoint}
                     canManageClients={!clientUser}
+                  />
+                </div>
+              }
+            />
+
+            <Route
+              path={ROUTES.devices}
+              element={
+                <div className="io-reveal mx-auto w-full max-w-7xl min-w-0 p-6 md:p-10">
+                  <DevicesPage
+                    clients={clients}
+                    clientFilter={clientFilter}
+                    {...(clientUser ? {} : { onClientFilterChange: changeClientFilter })}
                   />
                 </div>
               }

@@ -84,6 +84,18 @@ vi.mock("../src/hooks/useMonitoredDirectories", () => ({
   }),
 }));
 
+vi.mock("../src/hooks/useDevices", () => ({
+  useDevices: (clientFilter?: unknown) => {
+    filters.received.push(clientFilter);
+
+    return { devices: [], loading: false, error: null, refresh: vi.fn() };
+  },
+}));
+
+vi.mock("../src/hooks/useRetentionStatus", () => ({
+  useRetentionStatus: () => ({ enabled: true, days: 60, intervalHours: 24, lastRun: null }),
+}));
+
 vi.mock("../src/hooks/useClients", () => ({
   describeClientError: () => "",
   useClients: () => ({
@@ -177,6 +189,29 @@ describe("App", () => {
 
       expect(screen.getByRole("button", { name: /Cliente Três/ })).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: "Adicionar" })).not.toBeInTheDocument();
+    } finally {
+      session.user = null;
+    }
+  });
+
+  it("deve abrir a página de dispositivos com o filtro da URL", () => {
+    renderApp("/dispositivos?cliente=3");
+
+    expect(screen.getByRole("heading", { name: "Dispositivos" })).toBeInTheDocument();
+    expect(screen.getByText("Retenção de 60 dias")).toBeInTheDocument();
+    expect(screen.getByLabelText("Cliente")).toHaveValue("3");
+    expect(filters.received[filters.received.length - 1]).toBe(3);
+  });
+
+  it("usuário de cliente vê a página de dispositivos sem o seletor de cliente", () => {
+    session.user = { role: "CLIENT", clientId: 3 };
+
+    try {
+      renderApp("/dispositivos?cliente=9");
+
+      expect(screen.getByRole("heading", { name: "Dispositivos" })).toBeInTheDocument();
+      expect(screen.queryByLabelText("Cliente")).not.toBeInTheDocument();
+      expect(filters.received[filters.received.length - 1]).toBeUndefined();
     } finally {
       session.user = null;
     }
