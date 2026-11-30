@@ -22,7 +22,12 @@ import { PrismaMonitoredDirectoriesRepository } from "../repositories/monitored-
 import { MonitoredDirectoriesService } from "../services/monitored-directories.service";
 import { OfflineDetectionJob } from "../jobs/offline-detection.job";
 import { getOfflineCheckIntervalMs } from "./monitoring";
+import { DeviceController } from "../controllers/device.controller";
+import { SystemController } from "../controllers/system.controller";
 import { RetentionJob } from "../jobs/retention.job";
+import { PrismaDeviceOverviewRepository } from "../repositories/device-overview.repository";
+import { PrismaRetentionRunRepository } from "../repositories/retention-run.repository";
+import { DeviceOverviewService } from "../services/device-overview.service";
 import { PrismaRetentionRepository } from "../repositories/retention.repository";
 import { RetentionService } from "../services/retention.service";
 import { getRetentionDays, RETENTION_RUN_INTERVAL_MS } from "./retention";
@@ -113,12 +118,22 @@ export const offlineDetectionJob = new OfflineDetectionJob(
   getOfflineCheckIntervalMs(),
 );
 
-// RF23: limpeza diária do que passou do período de retenção (60 dias).
+// RF23: limpeza diária do que passou do período de retenção (60 dias). Cada
+// execução fica registrada para o dashboard mostrar a última limpeza.
+const retentionService = new RetentionService(
+  new PrismaRetentionRepository(),
+  getRetentionDays(),
+  new PrismaRetentionRunRepository(),
+  RETENTION_RUN_INTERVAL_MS,
+);
+
 export const retentionJob = new RetentionJob(
-  new RetentionService(new PrismaRetentionRepository(), getRetentionDays()),
+  retentionService,
   RETENTION_RUN_INTERVAL_MS,
   retentionDeletedCounter,
 );
+
+export const systemController = new SystemController(retentionService);
 
 const metricRepository = new PrismaMetricRepository();
 const metricService = new MetricService(
@@ -137,6 +152,15 @@ const endpointHealthService = new EndpointHealthService(
 
 export const endpointHealthController =
   new EndpointHealthController(endpointHealthService);
+
+// Página Dispositivos: um card por PC com as últimas coletas.
+export const deviceController = new DeviceController(
+  new DeviceOverviewService(
+    endpointService,
+    endpointHealthService,
+    new PrismaDeviceOverviewRepository(),
+  ),
+);
 
 registerDomainMetrics(metricsRegistry, {
   endpointHealth: endpointHealthService,

@@ -60,7 +60,9 @@ O **InfraObserver** é uma alternativa leve e sem custo: um **agente** instalado
 | 🔑 **Login de administrador** | Dashboard e consultas da API protegidos por login, com sessão em cookie `httpOnly`, bloqueio após 5 tentativas erradas e proteção contra CSRF |
 | 🔐 **Autenticação dos agentes** | Token de instalação por cliente, trocado por uma credencial própria de cada PC; o acesso de um PC pode ser revogado pelo dashboard |
 | 🏢 **Clientes** | Página de clientes com os PCs, os tokens de instalação e a revogação de cada um; no dashboard, filtro por cliente que vale para indicadores, alertas e PCs |
-| 🗑️ **Retenção de dados** | Métricas, eventos de arquivo e alertas ficam 60 dias no banco (configurável) e uma limpeza diária remove o que é mais antigo; alertas ainda abertos são mantidos |
+| 👥 **Login de cliente** | Usuários de cada cliente veem só os dados do próprio cliente (isolamento no backend) e baixam um instalador `.cmd` com o token do cliente embutido |
+| 🖥️ **Dispositivos** | Todos os PCs lado a lado em cards, com status, IP, sistema, versão do agente, uso de CPU, memória e disco dos últimos 5 minutos e taxa de rede, com busca e filtro por status |
+| 🗑️ **Retenção de dados** | Métricas, eventos de arquivo e alertas ficam 60 dias no banco (configurável) e uma limpeza diária remove o que é mais antigo; alertas ainda abertos são mantidos. A página Dispositivos mostra a última limpeza e quantos registros saíram |
 | 🔁 **Agente resiliente** | Sem conexão com o servidor, guarda eventos e métricas numa fila em disco e envia tudo, na ordem e com o horário original, quando a conexão volta |
 
 <details>
@@ -241,6 +243,8 @@ No agente instalado pelo `setup.exe`, essas variáveis ficam em `C:\ProgramData\
 | `POST` | `/api/v1/endpoints/:id/revoke` | Revoga o acesso do agente de um PC | Sessão |
 | `GET` | `/api/v1/endpoints/:id/monitored-directories` | Pastas do PC: de onde vêm (lista própria, cliente ou instalação), as que o agente monitora e as que não existem no PC | Sessão |
 | `PUT` | `/api/v1/endpoints/:id/monitored-directories` | `mode=inherit` (segue o cliente) ou `mode=custom` com `directories` (lista própria, até 20; vazia = nenhuma pasta) | Sessão |
+| `GET` | `/api/v1/devices` | Um item por PC para a página Dispositivos: dados do PC, status e as coletas dos últimos 5 minutos · `clientId` | Sessão |
+| `GET` | `/api/v1/system/retention` | Período de retenção e a última limpeza (os totais apagados só para o administrador) | Sessão |
 | `GET` | `/api/v1/clients` | Clientes, com o número de PCs e de tokens ativos | Sessão |
 | `POST` | `/api/v1/clients` | Cadastra um cliente (`name`) | Sessão de administrador |
 | `GET` | `/api/v1/clients/:id/users` | Usuários do cliente (login de quem vê só esse cliente) | Sessão de administrador |
@@ -312,7 +316,9 @@ InfraObserver/
 - [x] Instalador do agente para Windows, rodando como serviço
 - [x] Atualização automática dos agentes, com a versão de cada um no dashboard
 - [x] Clientes com token de instalação, credencial por PC e filtro por cliente no dashboard
-- [x] Retenção de 60 dias com limpeza automática diária
+- [x] Retenção de 60 dias com limpeza automática diária, visível no dashboard
+- [x] Login de cliente (multi-cliente) e instalador do cliente
+- [x] Página Dispositivos com os PCs lado a lado
 - [ ] Telas de gerenciamento de endpoints e configurações
 
 ## Documentação

@@ -3,6 +3,7 @@ import {
   BellRing,
   ChartLine,
   LayoutDashboard,
+  MonitorSmartphone,
   Server,
   Users,
   type LucideIcon,
@@ -22,6 +23,7 @@ export const DASHBOARD_SECTIONS = {
 export const ROUTES = {
   dashboard: "/",
   clients: "/clientes",
+  devices: "/dispositivos",
 } as const;
 
 export type DashboardSectionId =
@@ -63,6 +65,11 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     label: "Eventos",
     icon: Activity,
     sectionId: DASHBOARD_SECTIONS.events,
+  },
+  {
+    label: "Dispositivos",
+    icon: MonitorSmartphone,
+    path: ROUTES.devices,
   },
   {
     label: "Clientes",
