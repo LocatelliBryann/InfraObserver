@@ -9,6 +9,8 @@ import agentConfigRouter from "./routes/agent-config.routes";
 import agentUpdateRouter, { agentInstallerRouter } from "./routes/agent-update.routes";
 import alertRouter from "./routes/alert.routes";
 import authRouter from "./routes/auth.routes";
+import deviceRouter from "./routes/device.routes";
+import systemRouter from "./routes/system.routes";
 import clientRouter from "./routes/client.routes";
 import endpointRouter from "./routes/endpoint.routes";
 import fileEventRouter from "./routes/file-event.routes";
@@ -53,6 +55,8 @@ app.use("/api/v1/agent/installer", agentInstallerRouter);
 app.use("/api/v1/agents/enroll", agentEnrollmentRouter);
 app.use("/api/v1/agents", agentConfigRouter);
 app.use("/api/v1/clients", clientRouter);
+app.use("/api/v1/devices", deviceRouter);
+app.use("/api/v1/system", systemRouter);
 
 app.use((_req, res) => {
   res.status(404).json({

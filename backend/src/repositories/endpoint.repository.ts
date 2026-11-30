@@ -16,6 +16,8 @@ export interface EndpointRecord {
   agentVersion: string | null;
   status: string;
   lastSeenAt: Date | null;
+  // Quando o PC entrou no sistema (primeiro registro do agente).
+  createdAt?: Date;
   clientId: number | null;
   credentialIssuedAt: Date | null;
   credentialRevokedAt: Date | null;

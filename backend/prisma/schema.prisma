@@ -94,6 +94,20 @@ model EnrollmentToken {
   @@map("enrollment_token")
 }
 
+// Histórico das limpezas da retenção (RN06): quando rodou e quanto apagou.
+model RetentionRun {
+  id         Int      @id @default(autoincrement())
+  ranAt      DateTime @default(now())
+  // Tudo antes desta data foi apagado.
+  cutoff     DateTime
+  metrics    Int
+  fileEvents Int
+  alerts     Int
+
+  @@index([ranAt])
+  @@map("retention_run")
+}
+
 model Metric {
   id           Int      @id @default(autoincrement())
   endpointId   Int
