@@ -1,9 +1,12 @@
+import { SpanStatusCode, trace } from "@opentelemetry/api";
 import type { Counter } from "prom-client";
 
 import { logger, type Logger } from "../config/logger";
 import type { RetentionRun, RetentionService } from "../services/retention.service";
 
 type RetentionTable = "metric" | "file_event" | "alert";
+
+const tracer = trace.getTracer("infraobserver-backend");
 
 export class RetentionJob {
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -60,6 +63,29 @@ export class RetentionJob {
 
     this.running = true;
 
+    // Um trace por limpeza, com os DELETE dentro (sem o OpenTelemetry ligado,
+    // o tracer não faz nada).
+    return tracer.startActiveSpan("retention.purge", async (span) => {
+      try {
+        const run = await this.purgeAndLog();
+
+        if (run) {
+          span.setAttributes({
+            "retention.deleted.metrics": run.metrics,
+            "retention.deleted.file_events": run.fileEvents,
+            "retention.deleted.alerts": run.alerts,
+          });
+        }
+
+        return run;
+      } finally {
+        span.end();
+        this.running = false;
+      }
+    });
+  }
+
+  private async purgeAndLog(): Promise<RetentionRun | null> {
     try {
       const run = await this.retentionService.purge();
 
@@ -82,9 +108,12 @@ export class RetentionJob {
       return run;
     } catch (error) {
       this.log.error({ err: error }, "Data retention job failed");
+
+      const span = trace.getActiveSpan();
+      span?.recordException(error as Error);
+      span?.setStatus({ code: SpanStatusCode.ERROR });
+
       return null;
-    } finally {
-      this.running = false;
     }
   }
 
