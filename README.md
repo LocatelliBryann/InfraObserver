@@ -127,7 +127,7 @@ Os diagramas C4 (contexto, containers e componentes) e o modelo de dados complet
 | Banco de dados | PostgreSQL 16 |
 | Qualidade e CI | GitHub Actions, SonarQube Cloud |
 | Infraestrutura | Docker, Docker Compose, Caddy (HTTPS), Microsoft Azure |
-| Observabilidade | Prometheus, Grafana, node-exporter, pino (logs em JSON) |
+| Observabilidade | Prometheus, Grafana, node-exporter, OpenTelemetry, Grafana Tempo, pino (logs em JSON) |
 
 ## Como executar
 
@@ -262,7 +262,7 @@ Com um usuário de cliente na sessão, todas as consultas com "Sessão" devolvem
 
 ## Observabilidade
 
-A própria aplicação é monitorada em produção. O backend expõe métricas no formato do Prometheus (requisições, tempo de resposta, endpoints por status, alertas abertos e o processo Node.js), o node-exporter mede a VM, e o Grafana junta tudo num dashboard com regras de alerta para API fora do ar, erros 5xx, lentidão e falta de dados dos agentes. Os logs do backend saem em JSON, uma linha por requisição.
+A própria aplicação é monitorada em produção. O backend expõe métricas no formato do Prometheus (requisições, tempo de resposta, endpoints por status, alertas abertos e o processo Node.js), o node-exporter mede a VM, e o Grafana junta tudo num dashboard com regras de alerta para API fora do ar, erros 5xx, lentidão e falta de dados dos agentes. Com o **OpenTelemetry**, cada requisição (inclusive os envios dos agentes) vira um trace com a rota e as consultas SQL, guardado no Grafana Tempo. Os logs do backend saem em JSON, uma linha por requisição, com o `trace_id` para ir do log ao trace.
 
 ![Dashboard do Grafana](docs/assets/grafana-dashboard.png)
 
@@ -312,6 +312,8 @@ InfraObserver/
 - [x] CI com testes, cobertura e análise estática (SonarQube Cloud)
 - [x] Deploy em nuvem (Microsoft Azure) com entrega contínua e domínio próprio
 - [x] Observabilidade da aplicação com Prometheus, Grafana e logs estruturados
+- [x] Rastreamento distribuído com OpenTelemetry e Grafana Tempo
+- [ ] Instrumentar o agente com OpenTelemetry (trace do PC até o banco)
 - [x] Pastas monitoradas de cada PC escolhidas pelo dashboard (RF10)
 - [x] Instalador do agente para Windows, rodando como serviço
 - [x] Atualização automática dos agentes, com a versão de cada um no dashboard
