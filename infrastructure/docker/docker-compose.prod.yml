@@ -49,6 +49,11 @@ services:
       # Atualização automática dos agentes (docs/agent-windows.md).
       AGENT_UPDATES_ENABLED: ${AGENT_UPDATES_ENABLED:-true}
       AGENT_UPDATE_VERSION: ${AGENT_UPDATE_VERSION:-}
+      # OpenTelemetry (docs/observability.md): traces das requisições e das
+      # consultas SQL enviados ao Tempo. Vazio desliga.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT-http://tempo:4318}
+      OTEL_SERVICE_NAME: infraobserver-backend
+      OTEL_RESOURCE_ATTRIBUTES: service.version=${IMAGE_TAG},deployment.environment.name=production
     depends_on:
       postgres:
         condition: service_healthy
@@ -118,6 +123,32 @@ services:
       - /:/host:ro,rslave
     mem_limit: 64m
 
+  # A imagem do Tempo roda como o usuário 10001 e não tem shell: este passo
+  # só ajusta o dono do volume antes de o Tempo subir.
+  tempo-init:
+    image: busybox:1.37.0
+    user: root
+    command: ["chown", "-R", "10001:10001", "/var/tempo"]
+    volumes:
+      - tempo_data:/var/tempo
+    restart: "no"
+
+  tempo:
+    image: grafana/tempo:2.10.10
+    logging: *default-logging
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./monitoring/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    environment:
+      GOMEMLIMIT: 400MiB
+    mem_limit: 512m
+    depends_on:
+      tempo-init:
+        condition: service_completed_successfully
+    # Sem "ports": recebe os traces do backend e é lido pelo Grafana, na rede interna.
+
   grafana:
     image: grafana/grafana-oss:13.0.2
     logging: *default-logging
@@ -144,6 +175,7 @@ services:
     mem_limit: 1g
     depends_on:
       - prometheus
+      - tempo
 
 volumes:
   postgres_data:
@@ -152,3 +184,4 @@ volumes:
   agent_monitored:
   prometheus_data:
   grafana_data:
+  tempo_data:
