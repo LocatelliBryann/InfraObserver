@@ -111,7 +111,8 @@ Os dados de monitoramento não ficam para sempre: a RFC (RF23, RN06) define 60 d
 | Quando roda | Na partida da API e depois a cada 24 horas; duas limpezas nunca rodam ao mesmo tempo | `jobs/retention.job.ts` |
 | O que sai | Métricas pela data da coleta; eventos de arquivo pela data em que o servidor recebeu (o relógio do PC pode estar errado); alertas resolvidos pela data em que dispararam | `repositories/retention.repository.ts` |
 | O que fica | Alertas ainda abertos, mesmo antigos (descrevem o estado atual do PC), endpoints, clientes, tokens e usuários | `repositories/retention.repository.ts` |
-| Registro | O log mostra quantos registros saíram de cada tabela e o Prometheus soma em `infraobserver_retention_deleted_total` | `jobs/retention.job.ts` |
+| Registro | Cada limpeza fica gravada na tabela `retention_run` (quando rodou, a data de corte e quantos registros saíram de cada tabela). O log mostra os mesmos números e o Prometheus soma em `infraobserver_retention_deleted_total` | `services/retention.service.ts`, `repositories/retention-run.repository.ts` |
+| No dashboard | A página Dispositivos mostra o período e a última limpeza (`GET /api/v1/system/retention`). Os totais somam todos os clientes, por isso só o administrador vê | `controllers/system.controller.ts` |
 
 No agente, a fila de envios guardada enquanto o servidor está fora do ar também tem limite: 7 dias ou 50 mil itens.
 
