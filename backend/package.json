@@ -9,7 +9,6 @@
   "scripts": {
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --coverage.include=src/** --coverage.reporter=lcov --coverage.reporter=text-summary",
-    "postinstall": "prisma skills sync || exit 0",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/src/server.js",
