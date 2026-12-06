@@ -32,7 +32,9 @@ export function ClientFilterSelect({
   }
 
   return (
-    <div className="flex items-center gap-2">
+    // max-w-full: no celular, nome de cliente longo encolhe o seletor em vez
+    // de passar da borda da tela.
+    <div className="flex min-w-0 max-w-full items-center gap-2">
       <Building2 size={16} className="shrink-0 text-slate-500" aria-hidden="true" />
 
       <label htmlFor="client-filter" className="text-sm text-slate-400">

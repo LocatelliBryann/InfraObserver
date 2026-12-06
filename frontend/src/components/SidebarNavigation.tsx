@@ -14,6 +14,8 @@ interface SidebarNavigationProps {
   onToggle: () => void;
   // Itens do menu; o padrão é o menu do dashboard.
   items?: NavigationItem[];
+  // Chamado ao escolher uma página ou seção (fecha o menu do celular).
+  onNavigate?: () => void;
 }
 
 const itemLayout = "group flex items-center rounded-xl px-3 py-3 transition-all duration-300";
@@ -22,6 +24,7 @@ export function SidebarNavigation({
   collapsed,
   onToggle,
   items = NAVIGATION_ITEMS,
+  onNavigate,
 }: SidebarNavigationProps) {
   const { activeSection, setActiveSection } = useActiveSection(
     NAVIGATION_SECTION_IDS,
@@ -31,8 +34,9 @@ export function SidebarNavigation({
 
   return (
     <div className="space-y-5">
+      {/* Minimizar só existe na lateral do computador; no celular o menu abre e fecha pelo botão do topo. */}
       <div
-        className={`flex items-center ${
+        className={`hidden items-center md:flex ${
           collapsed ? "justify-center" : "justify-end"
         }`}
       >
@@ -70,6 +74,7 @@ export function SidebarNavigation({
                   to={item.path}
                   collapsed={collapsed}
                   active={pathname === item.path}
+                  onNavigate={onNavigate}
                 />
               ) : item.sectionId ? (
                 <SectionLink
@@ -79,6 +84,7 @@ export function SidebarNavigation({
                   active={onDashboard && activeSection === item.sectionId}
                   onDashboard={onDashboard}
                   onSelect={setActiveSection}
+                  onNavigate={onNavigate}
                 />
               ) : (
                 <ComingSoonItem item={item} collapsed={collapsed} />
@@ -128,6 +134,7 @@ interface SectionLinkProps {
   active: boolean;
   onDashboard: boolean;
   onSelect: (sectionId: string) => void;
+  onNavigate?: () => void;
 }
 
 // Seção do dashboard. No próprio dashboard é uma âncora (mantém o filtro
@@ -139,6 +146,7 @@ function SectionLink({
   active,
   onDashboard,
   onSelect,
+  onNavigate,
 }: SectionLinkProps) {
   const common = {
     title: collapsed ? item.label : undefined,
@@ -149,14 +157,21 @@ function SectionLink({
 
   if (!onDashboard) {
     return (
-      <Link to={`${ROUTES.dashboard}#${sectionId}`} {...common}>
+      <Link to={`${ROUTES.dashboard}#${sectionId}`} onClick={onNavigate} {...common}>
         <LinkContent item={item} collapsed={collapsed} />
       </Link>
     );
   }
 
   return (
-    <a href={`#${sectionId}`} onClick={() => onSelect(sectionId)} {...common}>
+    <a
+      href={`#${sectionId}`}
+      onClick={() => {
+        onSelect(sectionId);
+        onNavigate?.();
+      }}
+      {...common}
+    >
       <LinkContent item={item} collapsed={collapsed} />
     </a>
   );
@@ -167,13 +182,15 @@ interface NavigationLinkProps {
   to: string;
   collapsed: boolean;
   active: boolean;
+  onNavigate?: () => void;
 }
 
 // Página própria (ex.: Clientes).
-function NavigationLink({ item, to, collapsed, active }: NavigationLinkProps) {
+function NavigationLink({ item, to, collapsed, active, onNavigate }: NavigationLinkProps) {
   return (
     <Link
       to={to}
+      onClick={onNavigate}
       title={collapsed ? item.label : undefined}
       aria-label={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}

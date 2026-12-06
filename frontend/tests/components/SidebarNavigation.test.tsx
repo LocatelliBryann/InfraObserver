@@ -25,15 +25,22 @@ function renderSidebar(
   path = "/",
 ) {
   const onToggle = vi.fn();
+  const onNavigate = vi.fn();
 
   render(
     <MemoryRouter initialEntries={[path]}>
-      <SidebarNavigation collapsed={collapsed} onToggle={onToggle} items={items} />
+      <SidebarNavigation
+        collapsed={collapsed}
+        onToggle={onToggle}
+        items={items}
+        onNavigate={onNavigate}
+      />
     </MemoryRouter>,
   );
 
   return {
     onToggle,
+    onNavigate,
     nav: screen.getByRole("navigation", { name: "Navegação principal" }),
   };
 }
@@ -151,5 +158,22 @@ describe("SidebarNavigation", () => {
     fireEvent.click(toggle);
 
     expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it("should notify when a section or a page is chosen (closes the phone menu)", () => {
+    const { nav, onNavigate } = renderSidebar();
+
+    fireEvent.click(within(nav).getByRole("link", { name: "Alertas" }));
+    fireEvent.click(within(nav).getByRole("link", { name: "Clientes" }));
+
+    expect(onNavigate).toHaveBeenCalledTimes(2);
+  });
+
+  it("should notify from a section link on another page", () => {
+    const { nav, onNavigate } = renderSidebar(false, undefined, "/clientes");
+
+    fireEvent.click(within(nav).getByRole("link", { name: "Métricas" }));
+
+    expect(onNavigate).toHaveBeenCalledTimes(1);
   });
 });

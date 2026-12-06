@@ -10,6 +10,7 @@ Este documento registra como o InfraObserver é validado e os resultados de cada
 | Consumo do agente | Medição de CPU por 24 horas num PC do piloto | Média de CPU abaixo de 2% | ✅ 0,12% de média (seção 2) |
 | Usabilidade do dashboard | Questionário SUS após tarefas guiadas | Média de pelo menos 68 | ✅ 97,5 com 1 participante (seção 3) |
 | Fluxos principais no navegador | Testes E2E com Playwright no CI | Todos passando | ✅ Em todo PR (seção 4) |
+| Uso no celular e no tablet | E2E em 320 px e 768 px | Nenhuma tela rola para o lado nem corta controles; menu acessível | ✅ Em todo PR (seção 4) |
 | Utilidade em ambiente real | Piloto no cartório | Agentes online, eventos com usuário do domínio, sem impacto | ✅ Em andamento (seção 5) |
 | Detecção de inativos e de eventos | Teste manual | OFFLINE após 3 ciclos; evento em até 10 s | ⚠️ OFFLINE em 3 min 37 s; ✅ evento em cerca de 5 s (seção 6) |
 | Instalação, auditoria e remoção | Smoke test no Windows do CI | Serviço ativo, auditoria ligada e desfeita | ✅ A cada PR do agente (seção 7) |
@@ -106,7 +107,7 @@ O roteiro, as tarefas, o questionário e o cálculo estão em [`validation/sus/R
 
 ## 4. Testes ponta a ponta (E2E)
 
-A pasta [`e2e/`](../e2e) tem testes com Playwright que abrem o dashboard num navegador de verdade, ligado à API e a um PostgreSQL limpo. Eles rodam no job **E2E - Dashboard no navegador** do CI, em todo PR.
+A pasta [`e2e/`](../e2e) tem testes com Playwright que abrem o dashboard num navegador de verdade, ligado à API e a um PostgreSQL limpo. Eles rodam no job **E2E - Dashboard no navegador** do CI, em todo PR. O dashboard é servido pela imagem `caddy:2-alpine` com o mesmo [`Caddyfile`](../frontend/Caddyfile) da produção, e a API é chamada pelo Caddy em `/api`, como na VM.
 
 | Teste | O que confere |
 |---|---|
@@ -114,10 +115,20 @@ A pasta [`e2e/`](../e2e) tem testes com Playwright que abrem o dashboard num nav
 | Dashboard | Um PC registrado pela API, do mesmo jeito que o agente faz (token de instalação, credencial, métrica e evento de arquivo), aparece no dashboard filtrado pelo cliente. O evento aparece com o selo "Auditado" e o usuário do domínio. |
 | Clientes | Cadastrar um cliente, gerar um token de instalação e revogá-lo pela tela. |
 | Acessibilidade | O axe-core confere as regras WCAG 2.1 A e AA, inclusive o contraste de cores, na tela de login, no dashboard, em dispositivos e em clientes, com "reduzir movimento" ligado. Zero violações; detalhes em [acessibilidade.md](acessibilidade.md). |
+| Celular e tablet | Em 320 px (largura do critério WCAG 1.4.10) e 768 px, login, dashboard, dispositivos e clientes (com o token aberto) não rolam para o lado e nenhum botão, campo ou título passa da borda. No celular o menu fica fechado, abre pelo botão **Menu**, fecha ao escolher a página e com Esc (o foco volta ao botão); no computador ele fica na lateral. |
+| Cabeçalhos do servidor | A página tem CSP, HSTS e `no-cache`; os arquivos do build têm cache de 1 ano (`immutable`) e um arquivo inexistente dá 404, sem cair no `index.html`; a API responde com `no-store`; e nenhuma página é bloqueada pela CSP (um ouvinte de `securitypolicyviolation` registra qualquer bloqueio). |
 
-Localmente, com a API e o dashboard rodando (`vite preview` na porta 4173 e a API com `CORS_ORIGINS=http://localhost:4173`):
+Os testes de celular acharam e corrigiram três problemas: o seletor de cliente passava da borda em 320 px com nomes longos, os botões do token não cabiam numa linha no tablet (o layout agora segue a largura do card, com container query) e, com muitos alertas, a lista ganhava rolagem sem receber foco pelo teclado.
+
+![Dashboard no celular](assets/celular.png)
+
+Localmente, com a API rodando (`npm start` no `backend`, porta 3000) e o dashboard gerado com `VITE_API_URL= npm run build`, sirva o build com o Caddy, do mesmo jeito que o CI:
 
 ```bash
+# na raiz do repositório (Caddy instalado, ou: docker run --network host ... caddy:2-alpine)
+SITE_ADDRESS=:4173 API_UPSTREAM=localhost:3000 SITE_ROOT="$PWD/frontend/dist" \
+  caddy run --config frontend/Caddyfile --adapter caddyfile
+
 cd e2e
 npm ci
 npx playwright install chromium

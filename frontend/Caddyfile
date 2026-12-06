@@ -1,31 +1,58 @@
 # SITE_ADDRESS = domínio público (ex.: infraobserver.eastus2.cloudapp.azure.com).
 # Com um domínio, o Caddy emite e renova o certificado HTTPS sozinho (Let's Encrypt).
 # Sem a variável, atende só HTTP na porta 80 (útil para testes locais).
+#
+# As outras variáveis só mudam fora do Docker (o E2E do CI sobe este mesmo
+# arquivo com o Caddy na máquina): onde estão a API, o Grafana e os arquivos.
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 
 	# API do backend (rede interna do Docker; a porta 3000 não fica exposta).
+	# Resposta da API tem dado do usuário logado: nada fica em cache no
+	# navegador nem em proxy (o "?" só preenche se a API não definiu antes).
 	@api path /api/* /health
 	handle @api {
-		reverse_proxy backend:3000
+		header ?Cache-Control "no-store"
+		reverse_proxy {$API_UPSTREAM:backend:3000}
 	}
 
 	# Grafana (observabilidade). Pede login; o usuário é definido no .env da VM.
+	# Fica fora da CSP do dashboard: o Grafana tem a própria configuração.
 	handle /grafana* {
-		reverse_proxy grafana:3000
+		reverse_proxy {$GRAFANA_UPSTREAM:grafana:3000}
 	}
 
-	# Dashboard (SPA): rotas desconhecidas caem no index.html.
+	# Arquivos do build do Vite: o nome muda a cada versão (hash do conteúdo),
+	# então o navegador guarda por 1 ano sem perguntar de novo. Arquivo que
+	# não existe dá 404 e não entra em cache (não cai no index.html).
+	handle /assets/* {
+		root * {$SITE_ROOT:/srv}
+		@hashed file
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Dashboard (SPA): rotas desconhecidas caem no index.html. O index.html e
+	# os ícones são revalidados a cada acesso (ETag), para uma versão nova
+	# aparecer assim que for publicada.
 	handle {
-		root * /srv
+		root * {$SITE_ROOT:/srv}
+		header Cache-Control "no-cache"
+		# Só carrega script, estilo, imagem, fonte e dados do próprio site, sem
+		# script nem estilo inline: um texto injetado na página não executa.
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		try_files {path} /index.html
 		file_server
 	}
 
 	header {
+		# Depois do primeiro acesso por HTTPS, o navegador não aceita mais HTTP
+		# neste domínio por 1 ano (só vale quando o site é servido por HTTPS).
+		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		-Server
 	}
 

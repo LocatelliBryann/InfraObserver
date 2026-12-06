@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import "@testing-library/jest-dom/vitest";
 
 import { AlertsSection } from "../../src/components/AlertsSection";
 
@@ -43,6 +44,23 @@ describe("AlertsSection", () => {
     expect(screen.getByText("Alertas ativos")).toBeTruthy();
     expect(screen.getByText("CPU")).toBeTruthy();
     expect(screen.getByText("server-01")).toBeTruthy();
+  });
+
+  it("a lista de alertas recebe foco pelo Tab para rolar pelo teclado", async () => {
+    const user = userEvent.setup();
+    render(
+      <AlertsSection
+        alerts={alerts}
+        loading={false}
+        error={null}
+        endpoints={endpoints}
+      />,
+    );
+
+    const list = screen.getByRole("region", { name: "Lista de alertas ativos" });
+
+    await user.tab();
+    expect(list).toHaveFocus();
   });
 
   it("exibe mensagem durante o carregamento", () => {

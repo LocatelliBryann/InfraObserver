@@ -122,7 +122,7 @@ export function AlertsSection({
       aria-labelledby="alerts-heading"
       className="scroll-mt-6 io-card rounded-2xl border border-slate-800 bg-slate-900 p-6"
     >
-      <div className="mb-5 flex items-center justify-between gap-4">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-amber-500/10 p-3 text-amber-400">
             <AlertTriangle size={21} />
@@ -205,7 +205,15 @@ export function AlertsSection({
           </p>
         </div>
       ) : (
-        <div className="max-h-[36rem] space-y-3 overflow-y-auto pr-1">
+        // WCAG 2.1.1: com muitos alertas a lista ganha rolagem própria; o foco
+        // pelo Tab permite rolar com as setas, já que os cards não têm botões.
+        <div
+          role="region"
+          aria-label={showingHistory ? "Lista do histórico de alertas" : "Lista de alertas ativos"}
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- região com rolagem precisa receber foco (axe: scrollable-region-focusable)
+          tabIndex={0}
+          className="max-h-[36rem] space-y-3 overflow-y-auto rounded-lg pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/50"
+        >
           {visibleAlerts.map((alert) => {
             const endpoint = getEndpoint(alert.endpointId);
 

@@ -202,12 +202,11 @@ jobs:
           echo "E2E_ADMIN_PASSWORD=$E2E_ADMIN_PASSWORD" >> "$GITHUB_ENV"
           printf '%s\n%s\n' "$E2E_ADMIN_PASSWORD" "$E2E_ADMIN_PASSWORD" | npm run -s create-admin -- --email "$E2E_ADMIN_EMAIL" --name "E2E"
 
-      # Fora de produção o cookie de sessão não exige HTTPS. O dashboard
-      # (porta 4173) chama a API (porta 3000), então a origem é liberada.
+      # Fora de produção o cookie de sessão não exige HTTPS. O navegador fala
+      # só com o Caddy (porta 4173), que repassa /api para a API, como na VM.
       - name: Subir a API
         working-directory: backend
         run: |
-          export CORS_ORIGINS="$E2E_BASE_URL"
           nohup npm start > api.log 2>&1 &
           for attempt in $(seq 1 30); do
             if curl -sf "$E2E_API_URL/health" > /dev/null; then exit 0; fi
@@ -216,17 +215,26 @@ jobs:
           cat api.log
           exit 1
 
-      - name: Build e preview do dashboard
+      # O dashboard é servido pela mesma imagem do Caddy e pelo mesmo
+      # Caddyfile da produção: os E2E conferem também cache, CSP e HSTS.
+      # VITE_API_URL vazio = a API no mesmo endereço (/api), como na VM.
+      - name: Build do dashboard e Caddy
         working-directory: frontend
         run: |
           npm ci
-          npm run build
-          nohup npx vite preview --port 4173 --strictPort > preview.log 2>&1 &
+          VITE_API_URL= npm run build
+          docker run -d --name web --network host \
+            -e SITE_ADDRESS=:4173 \
+            -e API_UPSTREAM=localhost:3000 \
+            -e GRAFANA_UPSTREAM=localhost:3001 \
+            -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -v "$PWD/dist:/srv:ro" \
+            caddy:2-alpine
           for attempt in $(seq 1 30); do
             if curl -sf "$E2E_BASE_URL" > /dev/null; then exit 0; fi
             sleep 1
           done
-          cat preview.log
+          docker logs web
           exit 1
 
       - name: Instalar Playwright
@@ -239,6 +247,10 @@ jobs:
         working-directory: e2e
         run: npx playwright test
 
+      - name: Log do Caddy
+        if: failure()
+        run: docker logs web > frontend/caddy.log 2>&1 || true
+
       - name: Relatório do Playwright
         if: failure()
         uses: actions/upload-artifact@v4
@@ -248,6 +260,7 @@ jobs:
             e2e/playwright-report
             e2e/test-results
             backend/api.log
+            frontend/caddy.log
           if-no-files-found: ignore
 
   sonarqube:

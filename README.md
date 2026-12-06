@@ -63,6 +63,7 @@ O **InfraObserver** é uma alternativa leve e sem custo: um **agente** instalado
 | 👥 **Login de cliente** | Usuários de cada cliente veem só os dados do próprio cliente (isolamento no backend) e baixam um instalador `.cmd` com o token do cliente embutido |
 | 🖥️ **Dispositivos** | Todos os PCs lado a lado em cards, com status, IP, sistema, versão do agente, uso de CPU, memória e disco dos últimos 5 minutos e taxa de rede, com busca e filtro por status |
 | 🗑️ **Retenção de dados** | Métricas, eventos de arquivo e alertas ficam 60 dias no banco (configurável) e uma limpeza diária remove o que é mais antigo; alertas ainda abertos são mantidos. A página Dispositivos mostra a última limpeza e quantos registros saíram |
+| 📱 **Celular e tablet** | Layout responsivo: no celular o menu vira uma barra no topo que abre pelo botão; nenhuma tela rola para o lado em 320 px (WCAG 1.4.10), conferido no E2E |
 | 🔁 **Agente resiliente** | Sem conexão com o servidor, guarda eventos e métricas numa fila em disco e envia tudo, na ordem e com o horário original, quando a conexão volta |
 
 <details>
@@ -77,6 +78,10 @@ O **InfraObserver** é uma alternativa leve e sem custo: um **agente** instalado
 **Eventos de sistema de arquivos**
 
 ![Eventos de arquivos](docs/assets/file-events.png)
+
+**No celular: dashboard, menu aberto e dispositivos**
+
+![Dashboard no celular](docs/assets/celular.png)
 
 </details>
 
@@ -275,9 +280,9 @@ Todo push e pull request passa pelo pipeline de CI: lint, testes dos três módu
 | Módulo | Lint | Testes | Cobertura de linhas |
 |---|---|---|---|
 | Backend | ESLint + typescript-eslint (com checagem de tipos) | 406 (unitários, de rota e de integração com PostgreSQL) | ~95% |
-| Frontend | oxlint (regras de React, hooks, TypeScript e acessibilidade `jsx-a11y`) | 255 (componentes, hooks, serviços e acessibilidade com axe) | ~96% |
+| Frontend | oxlint (regras de React, hooks, TypeScript e acessibilidade `jsx-a11y`) | 260 (componentes, hooks, serviços e acessibilidade com axe) | ~96% |
 | Agente | Ruff | 273 | ~99% |
-| E2E | - | 7 (Playwright: login, dashboard, clientes e acessibilidade WCAG no navegador, com API e banco de verdade) | - |
+| E2E | - | 16 (Playwright: login, dashboard, clientes, acessibilidade WCAG, celular e tablet, cabeçalhos de segurança e cache, com API, banco e o Caddy da produção) | - |
 
 ```bash
 cd backend  && npm run lint && npm run test:coverage
