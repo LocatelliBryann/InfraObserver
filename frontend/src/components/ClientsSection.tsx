@@ -184,7 +184,7 @@ export function ClientsSection({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-cyan-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-cyan-500 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-cyan-500 px-3 py-2 text-sm font-medium text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
             >
               <Plus size={16} aria-hidden="true" />
               Adicionar
@@ -472,7 +472,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
             type="button"
             onClick={() => void handleGenerate()}
             disabled={busy}
-            className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-cyan-500 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-medium text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
           >
             <KeyRound size={14} aria-hidden="true" />
             Gerar token

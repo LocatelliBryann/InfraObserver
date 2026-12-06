@@ -140,7 +140,7 @@ export function ClientUsersPanel({ client }: ClientUsersPanelProps) {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-1 rounded-lg bg-cyan-600 px-3 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50 sm:col-span-3 sm:w-fit"
+          className="inline-flex items-center justify-center gap-1 rounded-lg bg-cyan-500 px-3 py-2 text-sm font-medium text-slate-950 hover:bg-cyan-400 disabled:opacity-50 sm:col-span-3 sm:w-fit"
         >
           <UserPlus size={16} aria-hidden="true" />
           Criar usuário

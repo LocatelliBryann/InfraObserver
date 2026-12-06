@@ -75,7 +75,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               disabled={submitting}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2.5 text-sm text-slate-100 outline-none transition-colors placeholder:text-slate-600 focus:border-cyan-500 disabled:opacity-60"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2.5 text-sm text-slate-100 outline-none transition-colors placeholder:text-slate-500 focus:border-cyan-500 disabled:opacity-60"
               placeholder="admin@empresa.com.br"
             />
           </div>
@@ -129,7 +129,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-slate-600">
+        <p className="mt-6 text-center text-xs text-slate-500">
           Sessão protegida por cookie seguro. Após 5 tentativas erradas, o acesso
           fica bloqueado por 15 minutos.
         </p>

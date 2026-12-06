@@ -54,6 +54,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
+    // "attempt" não é lido aqui: muda só para repetir a busca da sessão (retry).
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [attempt]);
 
   // Qualquer 401 da API (sessão expirada) volta para a tela de login.
