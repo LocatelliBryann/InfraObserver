@@ -1,10 +1,10 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.watchers.file_event import FileEvent, FileEventType
 
 
 def test_file_event_contains_required_information():
-    occurred_at = datetime.now(timezone.utc)
+    occurred_at = datetime.now(UTC)
 
     event = FileEvent(
         event_type=FileEventType.CREATE,

@@ -2,8 +2,8 @@ import logging
 import queue
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import replace
-from typing import Callable
 
 from src.audit.actor_index import AuditActor, AuditIndex
 from src.watchers.file_event import FileEvent, FileEventType

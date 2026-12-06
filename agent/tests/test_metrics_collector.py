@@ -71,7 +71,7 @@ def test_metrics_collector_propagates_collector_error():
 
     try:
         collector.collect()
-        assert False, "Expected RuntimeError"
+        raise AssertionError("Expected RuntimeError")
     except RuntimeError as error:
         assert str(error) == "CPU collection failed"
 

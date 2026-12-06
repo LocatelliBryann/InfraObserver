@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 # 4663: tentativa de acesso a um objeto (traz o caminho, o usuário e o programa).
 EVENT_OBJECT_ACCESS = 4663
@@ -60,16 +60,16 @@ def _parse_mask(value: str | None) -> int:
 def _parse_time(value: str | None) -> datetime:
     # Ex.: 2026-11-12T22:10:05.1234567Z (7 casas; o Python aceita até 6).
     if not value:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
     text = value.rstrip("Z")
     main, _, fraction = text.partition(".")
     text = f"{main}.{fraction[:6]}" if fraction else main
 
     try:
-        return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+        return datetime.fromisoformat(text).replace(tzinfo=UTC)
     except ValueError:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
 
 def _share_path(local_path: str | None, relative: str | None) -> str | None:

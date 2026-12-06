@@ -1,5 +1,4 @@
 
-import os
 
 from uuid import UUID
 
@@ -44,7 +43,7 @@ def test_settings_raise_error_when_server_url_is_missing(monkeypatch):
 
     try:
         AgentSettings.from_environment()
-        assert False, "Expected ValueError"
+        raise AssertionError("Expected ValueError")
     except ValueError as error:
         assert str(error) == "INFRAOBSERVER_SERVER_URL is not configured"
 
@@ -62,7 +61,7 @@ def test_settings_raise_error_when_agent_token_is_missing(monkeypatch):
 
     try:
         AgentSettings.from_environment()
-        assert False, "Expected ValueError"
+        raise AssertionError("Expected ValueError")
     except ValueError as error:
         assert str(error) == "INFRAOBSERVER_AGENT_TOKEN is not configured"
 
@@ -77,7 +76,7 @@ def test_settings_raise_error_when_agent_id_is_missing(monkeypatch):
 
     try:
         AgentSettings.from_environment()
-        assert False, "Expected ValueError"
+        raise AssertionError("Expected ValueError")
     except ValueError as error:
         assert str(error) == "INFRAOBSERVER_AGENT_ID is not configured"
 
@@ -137,7 +136,7 @@ def test_rejects_non_numeric_collection_interval(monkeypatch):
 
     try:
         AgentSettings.from_environment()
-        assert False, "Expected ValueError"
+        raise AssertionError("Expected ValueError")
     except ValueError as error:
         assert str(error) == (
             "INFRAOBSERVER_COLLECTION_INTERVAL must be a positive integer"
@@ -150,7 +149,7 @@ def test_rejects_non_positive_collection_interval(monkeypatch):
 
     try:
         AgentSettings.from_environment()
-        assert False, "Expected ValueError"
+        raise AssertionError("Expected ValueError")
     except ValueError as error:
         assert str(error) == (
             "INFRAOBSERVER_COLLECTION_INTERVAL must be a positive integer"

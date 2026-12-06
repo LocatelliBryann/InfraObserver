@@ -40,6 +40,6 @@ def test_system_info_collector_raises_when_ip_cannot_be_resolved():
 
         try:
             collector.collect()
-            assert False, "Expected RuntimeError"
+            raise AssertionError("Expected RuntimeError")
         except RuntimeError as error:
             assert str(error) == "Unable to determine endpoint IP address"
