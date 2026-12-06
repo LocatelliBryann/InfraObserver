@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.collectors.metrics import MetricsCollector
 from src.config.settings import AgentSettings
@@ -30,7 +30,7 @@ class MetricsService:
             "diskTotal": metrics.disk_total,
             "netBytesSent": metrics.net_bytes_sent,
             "netBytesRecv": metrics.net_bytes_recv,
-            "collectedAt": datetime.now(timezone.utc).isoformat(),
+            "collectedAt": datetime.now(UTC).isoformat(),
         }
 
         # Com a fila, a coleta feita sem rede é enviada depois, com o horário

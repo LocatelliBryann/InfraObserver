@@ -1,7 +1,7 @@
 import pytest
+from dotenv import dotenv_values
 
 from src.config.credential_store import save_agent_token
-from dotenv import dotenv_values
 
 
 def test_replaces_only_the_token_line_and_keeps_the_rest(tmp_path):

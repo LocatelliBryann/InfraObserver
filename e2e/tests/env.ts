@@ -26,3 +26,14 @@ export function seededClientId(): string {
 }
 
 export const SEEDED_FILE = "C:\\Users\\e2e\\Documents\\contrato-e2e.docx";
+
+// Nome do cliente registrado pelo global-setup (o que tem PC e token ativo).
+export function seededClientName(): string {
+  const name = process.env.E2E_SEEDED_CLIENT_NAME;
+
+  if (!name) {
+    throw new Error("O global-setup não registrou o cliente de teste");
+  }
+
+  return name;
+}

@@ -9,6 +9,7 @@ import { DevicesPage } from "../../src/components/DevicesPage";
 import { RetentionStatusCard } from "../../src/components/RetentionStatusCard";
 import { getDevices, type Device } from "../../src/services/devicesService";
 import { getRetentionStatus } from "../../src/services/retentionService";
+import { axeViolations } from "../a11y";
 
 vi.mock("../../src/services/devicesService", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/services/devicesService")>()),
@@ -98,6 +99,14 @@ describe("DevicesPage", () => {
     vi.clearAllMocks();
     vi.mocked(getDevices).mockResolvedValue(devices);
     vi.mocked(getRetentionStatus).mockResolvedValue(retention);
+  });
+
+  it("não tem problemas de acessibilidade com os cards preenchidos", async () => {
+    const { container } = render(<DevicesPage />);
+    await screen.findByText("SRV-ARQUIVOS");
+    await screen.findByText("Retenção de 60 dias");
+
+    expect(await axeViolations(container)).toEqual([]);
   });
 
   it("mostra um card por PC, com os problemas primeiro", async () => {

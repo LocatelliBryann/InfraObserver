@@ -1,0 +1,12 @@
+# Ruff: linter do agente (Python). Regras do pyflakes/pycodestyle (E, F, W),
+# imports ordenados (I), bugs comuns (B) e sintaxe moderna (UP).
+target-version = "py312"
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[lint.per-file-ignores]
+# Script PowerShell embutido e dados de exemplo dos testes (XML, caminhos do Windows).
+"src/audit/setup.py" = ["E501"]
+"tests/**" = ["E501"]

@@ -1,8 +1,8 @@
 import os
 import time
-from datetime import datetime, timezone
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path, PureWindowsPath
-from typing import Callable
 
 from watchdog.events import FileSystemEventHandler
 
@@ -68,7 +68,7 @@ class FileWatcher(FileSystemEventHandler):
                 event_type=event_type,
                 file_path=file_path,
                 username=self.username_provider(),
-                occurred_at=datetime.now(timezone.utc),
+                occurred_at=datetime.now(UTC),
                 previous_path=previous_path,
                 is_directory=is_directory,
             )

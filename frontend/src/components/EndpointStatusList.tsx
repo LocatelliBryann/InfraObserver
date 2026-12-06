@@ -18,7 +18,9 @@ const STATUS_STYLES: Record<
 > = {
   ONLINE: {
     label: "Online",
-    dot: "io-live text-emerald-400",
+    // Ponto parado: com dezenas de PCs online, um pulso em cada um pesava na
+    // GPU. Só os PCs em alerta pulsam, para chamar atenção.
+    dot: "io-live io-live--still text-emerald-400",
     badge: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
   },
   ALERT: {

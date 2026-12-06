@@ -152,7 +152,7 @@ describe("ClientsSection", () => {
 
     await user.click(
       await screen.findByRole("button", {
-        name: "Baixar o instalador com o token ioe_AbCdEfGh",
+        name: "Baixar instalador do token ioe_AbCdEfGh",
       }),
     );
 
@@ -174,7 +174,7 @@ describe("ClientsSection", () => {
 
     await user.click(
       await screen.findByRole("button", {
-        name: "Baixar o instalador com o token ioe_AbCdEfGh",
+        name: "Baixar instalador do token ioe_AbCdEfGh",
       }),
     );
 
@@ -314,7 +314,7 @@ describe("ClientsSection", () => {
     const props = renderSection();
 
     await user.click(
-      await screen.findByRole("button", { name: "Revogar o token ioe_AbCdEfGh" }),
+      await screen.findByRole("button", { name: "Revogar token ioe_AbCdEfGh" }),
     );
 
     expect(clientsService.revokeEnrollmentToken).not.toHaveBeenCalled();
@@ -332,7 +332,7 @@ describe("ClientsSection", () => {
     renderSection();
 
     await user.click(
-      await screen.findByRole("button", { name: "Copiar o token ioe_AbCdEfGh" }),
+      await screen.findByRole("button", { name: "Copiar token ioe_AbCdEfGh" }),
     );
 
     expect(clientsService.revealEnrollmentToken).toHaveBeenCalledWith(1, 10);
@@ -343,7 +343,7 @@ describe("ClientsSection", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: "Copiar o comando de instalação do token ioe_AbCdEfGh",
+        name: "Copiar comando do token ioe_AbCdEfGh",
       }),
     );
 
@@ -358,7 +358,7 @@ describe("ClientsSection", () => {
     renderSection();
 
     await user.click(
-      await screen.findByRole("button", { name: "Copiar o token ioe_AbCdEfGh" }),
+      await screen.findByRole("button", { name: "Copiar token ioe_AbCdEfGh" }),
     );
 
     expect(await screen.findByText("Falhou, tente de novo")).toBeInTheDocument();
@@ -372,9 +372,9 @@ describe("ClientsSection", () => {
 
     expect(await screen.findByText("Não pode ser copiado")).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Copiar o token ioe_AbCdEfGh" }),
+      screen.queryByRole("button", { name: "Copiar token ioe_AbCdEfGh" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Revogar o token ioe_AbCdEfGh" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Revogar token ioe_AbCdEfGh" })).toBeInTheDocument();
   });
 
   it("não oferece revogar um token já revogado", async () => {
@@ -383,7 +383,7 @@ describe("ClientsSection", () => {
     await screen.findByRole("list", { name: "Tokens de instalação" });
 
     expect(
-      screen.queryByRole("button", { name: "Revogar o token ioe_Antigo12" }),
+      screen.queryByRole("button", { name: "Revogar token ioe_Antigo12" }),
     ).not.toBeInTheDocument();
   });
 

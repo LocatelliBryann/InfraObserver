@@ -238,8 +238,16 @@ function App() {
       <Backdrop />
 
       <div className="relative z-10 flex min-h-screen flex-col md:flex-row">
+        {/* WCAG 2.4.1: quem navega pelo teclado pula o menu e vai direto ao conteúdo. */}
+        <a
+          href="#conteudo"
+          className="sr-only rounded-lg bg-cyan-500 px-4 py-2 font-semibold text-slate-950 focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50"
+        >
+          Pular para o conteúdo
+        </a>
+
         <aside
-          className={`relative w-full border-b border-slate-800/80 bg-slate-900/55 p-6 backdrop-blur-xl transition-all duration-300 md:sticky md:top-0 md:h-screen md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r md:border-slate-800/80 ${
+          className={`relative w-full border-b border-slate-800/80 bg-slate-900/95 p-6 transition-all duration-300 md:sticky md:top-0 md:h-screen md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r md:border-slate-800/80 ${
             sidebarCollapsed ? "md:w-20" : "md:w-64"
           }`}
         >
@@ -280,7 +288,7 @@ function App() {
           <UserMenu collapsed={sidebarCollapsed} />
         </aside>
 
-        <main className="min-w-0 flex-1 overflow-hidden">
+        <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 overflow-hidden focus:outline-none">
           <DashboardHeader
             hasApiError={hasApiError}
             isLoading={isLoading}

@@ -6,8 +6,15 @@ import "@testing-library/jest-dom/vitest";
 
 import { LoginPage } from "../../src/auth/LoginPage";
 import { ApiError } from "../../src/services/apiClient";
+import { axeViolations } from "../a11y";
 
 describe("LoginPage", () => {
+  it("não tem problemas de acessibilidade", async () => {
+    const { container } = render(<LoginPage onLogin={vi.fn()} />);
+
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
   it("should submit the trimmed email and the password", async () => {
     const onLogin = vi.fn().mockResolvedValue(undefined);
     render(<LoginPage onLogin={onLogin} />);

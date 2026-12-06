@@ -2,9 +2,8 @@
 from unittest.mock import Mock, patch
 
 from src.services.file_event_service import FileEventService
-from src.watchers.file_event import FileEventType
-from src.watchers.file_watcher import FileWatcher
 from src.watchers.file_observer_factory import create_file_observer
+from src.watchers.file_watcher import FileWatcher
 
 
 def test_create_file_observer_builds_observer_with_file_watcher():

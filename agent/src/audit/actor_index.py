@@ -1,8 +1,8 @@
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
-from typing import Callable
 
 from src.audit.events import (
     CHANGE_MASK,

@@ -4,7 +4,30 @@
  * no documento atende todos os painéis, inclusive os que aparecem depois.
  */
 export function installSpotlight(root: Document = document): () => void {
+  // No máximo uma atualização por quadro: o mouse dispara bem mais eventos
+  // do que a tela desenha, e cada mudança de --mx repinta o painel.
+  let pending: PointerEvent | null = null;
+  let frame = 0;
+
+  const flush = () => {
+    frame = 0;
+    const event = pending;
+    pending = null;
+
+    if (event) {
+      apply(event);
+    }
+  };
+
   const onPointerMove = (event: PointerEvent) => {
+    pending = event;
+
+    if (!frame) {
+      frame = requestAnimationFrame(flush);
+    }
+  };
+
+  const apply = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") {
       return;
     }
@@ -28,5 +51,11 @@ export function installSpotlight(root: Document = document): () => void {
 
   root.addEventListener("pointermove", onPointerMove, { passive: true });
 
-  return () => root.removeEventListener("pointermove", onPointerMove);
+  return () => {
+    root.removeEventListener("pointermove", onPointerMove);
+
+    if (frame) {
+      cancelAnimationFrame(frame);
+    }
+  };
 }

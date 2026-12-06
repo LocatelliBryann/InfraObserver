@@ -184,7 +184,7 @@ export function ClientsSection({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-cyan-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-cyan-500 disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-cyan-500 px-3 py-2 text-sm font-medium text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
             >
               <Plus size={16} aria-hidden="true" />
               Adicionar
@@ -472,7 +472,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
             type="button"
             onClick={() => void handleGenerate()}
             disabled={busy}
-            className="inline-flex items-center gap-1 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-cyan-500 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-medium text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
           >
             <KeyRound size={14} aria-hidden="true" />
             Gerar token
@@ -549,19 +549,19 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
                           <>
                             <RevealCopyButton
                               label="Copiar token"
-                              ariaLabel={`Copiar o token ${token.prefix}`}
+                              ariaLabel={`Copiar token ${token.prefix}`}
                               reveal={() => clientsService.revealEnrollmentToken(client.id, token.id)}
                             />
 
                             <DownloadInstallerButton
                               clientName={client.name}
-                              ariaLabel={`Baixar o instalador com o token ${token.prefix}`}
+                              ariaLabel={`Baixar instalador do token ${token.prefix}`}
                               getToken={() => clientsService.revealEnrollmentToken(client.id, token.id)}
                             />
 
                             <RevealCopyButton
                               label="Copiar comando"
-                              ariaLabel={`Copiar o comando de instalação do token ${token.prefix}`}
+                              ariaLabel={`Copiar comando do token ${token.prefix}`}
                               reveal={async () =>
                                 silentInstallCommand(
                                   getServerUrl(),
@@ -581,7 +581,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
 
                         <button
                           type="button"
-                          aria-label={`Revogar o token ${token.prefix}`}
+                          aria-label={`Revogar token ${token.prefix}`}
                           onClick={() => setConfirmingTokenId(token.id)}
                           className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-rose-500/60 hover:text-rose-400"
                         >

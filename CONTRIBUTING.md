@@ -51,9 +51,9 @@ Prefira commits pequenos, um por assunto, que compilem e passem nos testes sozin
 Toda mudança de comportamento vem acompanhada de testes. Antes de abrir o PR, rode:
 
 ```bash
-cd backend  && npm test              # precisa do PostgreSQL rodando
-cd frontend && npm run test:run && npm run build
-cd agent    && python -m pytest
+cd backend  && npm run lint && npm test      # precisa do PostgreSQL rodando
+cd frontend && npm run lint && npm run test:run && npm run build
+cd agent    && ruff check . && python -m pytest
 ```
 
 Metas mínimas de cobertura de linhas: **75% no backend** e **25% no frontend**.
@@ -61,7 +61,7 @@ Metas mínimas de cobertura de linhas: **75% no backend** e **25% no frontend**.
 ## Pull requests
 
 1. Preencha o template do PR: contexto, o que mudou, requisitos da RFC atendidos e como testar.
-2. O CI precisa passar: testes, build e Quality Gate do SonarQube Cloud.
+2. O CI precisa passar: lint, testes (inclusive os de acessibilidade), build e Quality Gate do SonarQube Cloud.
 3. Peça revisão de pelo menos uma pessoa antes do merge.
 
 ## Reportando problemas

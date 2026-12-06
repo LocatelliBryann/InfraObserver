@@ -70,6 +70,8 @@ async function main() {
     {
       authService,
       askPassword: prompt.ask,
+      // Comando de terminal: a saída é para quem rodou, não um log da API.
+      // eslint-disable-next-line no-console
       print: (message) => console.log(message),
     },
   );

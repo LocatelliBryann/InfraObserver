@@ -9,6 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 
 import App from "../src/App";
+import { axeViolations } from "./a11y";
 
 const filters = vi.hoisted(() => ({ received: [] as unknown[] }));
 const session = vi.hoisted(() => ({ user: null as null | { role: string; clientId?: number } }));
@@ -116,6 +117,25 @@ function renderApp(path = "/") {
 }
 
 describe("App", () => {
+  it("não tem problemas de acessibilidade no dashboard, em dispositivos e em clientes", async () => {
+    for (const path of ["/", "/dispositivos", "/clientes"]) {
+      const { container, unmount } = renderApp(path);
+
+      expect(await axeViolations(container)).toEqual([]);
+      unmount();
+    }
+  });
+
+  it("tem um link para pular o menu e ir ao conteúdo", () => {
+    renderApp();
+
+    expect(screen.getByRole("link", { name: "Pular para o conteúdo" })).toHaveAttribute(
+      "href",
+      "#conteudo",
+    );
+    expect(document.getElementById("conteudo")?.tagName).toBe("MAIN");
+  });
+
   it("deve renderizar o dashboard", () => {
     renderApp();
 

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import Mock
 
 from src.config.settings import AgentSettings
@@ -16,7 +16,7 @@ def test_file_event_service_sends_event_to_backend():
         settings=settings,
     )
 
-    occurred_at = datetime.now(timezone.utc)
+    occurred_at = datetime.now(UTC)
 
     event = FileEvent(
         event_type=FileEventType.CREATE,
@@ -51,7 +51,7 @@ def test_file_event_service_sends_previous_path_of_moves():
         event_type=FileEventType.MOVE,
         file_path="C:/Users/test/Arquivo/2025",
         username="test-user",
-        occurred_at=datetime.now(timezone.utc),
+        occurred_at=datetime.now(UTC),
         previous_path="C:/Users/test/Documents/2025",
         is_directory=True,
     )
@@ -79,7 +79,7 @@ def test_file_event_service_does_not_raise_when_backend_fails():
         event_type=FileEventType.DELETE,
         file_path="C:/Users/test/document.txt",
         username="test-user",
-        occurred_at=datetime.now(timezone.utc),
+        occurred_at=datetime.now(UTC),
     )
 
     assert service.send(event) is False
@@ -87,7 +87,7 @@ def test_file_event_service_does_not_raise_when_backend_fails():
 
 
 def test_file_event_goes_to_the_queue_when_there_is_one():
-    from datetime import datetime, timezone
+    from datetime import datetime
     from unittest.mock import Mock
 
     from src.services.file_event_service import FileEventService
@@ -102,7 +102,7 @@ def test_file_event_goes_to_the_queue_when_there_is_one():
         event_type=FileEventType.DELETE,
         file_path="C:/Users/maria/Desktop/contrato.pdf",
         username="maria",
-        occurred_at=datetime(2026, 11, 7, 12, 0, tzinfo=timezone.utc),
+        occurred_at=datetime(2026, 11, 7, 12, 0, tzinfo=UTC),
     )
 
     assert service.send(event) is True
@@ -118,7 +118,7 @@ def test_file_event_service_sends_the_audited_actor():
     http_client = Mock()
     settings = Mock(spec=AgentSettings)
     settings.agent_id = "550e8400-e29b-41d4-a716-446655440000"
-    occurred_at = datetime.now(timezone.utc)
+    occurred_at = datetime.now(UTC)
 
     FileEventService(http_client=http_client, settings=settings).send(
         FileEvent(

@@ -1,0 +1,9 @@
+{
+  // Só para o ESLint: inclui os testes, que o build (tsconfig.json) deixa de fora.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src", "tests", "prisma", "*.ts"],
+  "exclude": ["node_modules", "dist", "generated"]
+}

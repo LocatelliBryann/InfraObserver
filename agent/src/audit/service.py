@@ -1,6 +1,6 @@
 import logging
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from src.audit.enricher import AuditEnricher
 from src.audit.poller import AuditPoller

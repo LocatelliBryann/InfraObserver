@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installSpotlight } from "../../src/effects/spotlight";
 
@@ -10,9 +10,27 @@ function pointerMove(target: Element, clientX: number, clientY: number, pointerT
 
 describe("installSpotlight", () => {
   let uninstall: () => void = () => undefined;
+  let frames: FrameRequestCallback[] = [];
+
+  // Os quadros só rodam quando o teste chama runFrames().
+  function runFrames() {
+    const queued = frames;
+    frames = [];
+    queued.forEach((callback) => callback(0));
+  }
+
+  beforeEach(() => {
+    frames = [];
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+  });
 
   afterEach(() => {
     uninstall();
+    vi.unstubAllGlobals();
     document.body.innerHTML = "";
   });
 
@@ -30,6 +48,9 @@ describe("installSpotlight", () => {
     const card = setup();
 
     pointerMove(document.getElementById("inner")!, 160, 80);
+    expect(card.style.getPropertyValue("--mx")).toBe("");
+
+    runFrames();
 
     expect(card.style.getPropertyValue("--mx")).toBe("60px");
     expect(card.style.getPropertyValue("--my")).toBe("30px");
@@ -40,8 +61,33 @@ describe("installSpotlight", () => {
 
     pointerMove(document.getElementById("inner")!, 160, 80, "touch");
     pointerMove(document.getElementById("outside")!, 10, 10);
+    runFrames();
 
     expect(card.style.getPropertyValue("--mx")).toBe("");
+  });
+
+  it("should update at most once per frame, with the last position", () => {
+    const card = setup();
+    const inner = document.getElementById("inner")!;
+
+    pointerMove(inner, 120, 60);
+    pointerMove(inner, 140, 70);
+    pointerMove(inner, 180, 90);
+
+    expect(frames).toHaveLength(1);
+    runFrames();
+
+    expect(card.style.getPropertyValue("--mx")).toBe("80px");
+    expect(card.style.getPropertyValue("--my")).toBe("40px");
+  });
+
+  it("should cancel a pending frame when uninstalled", () => {
+    setup();
+
+    pointerMove(document.getElementById("inner")!, 160, 80);
+    uninstall();
+
+    expect(cancelAnimationFrame).toHaveBeenCalledWith(1);
   });
 
   it("should stop listening when uninstalled", () => {
@@ -49,6 +95,7 @@ describe("installSpotlight", () => {
 
     uninstall();
     pointerMove(document.getElementById("inner")!, 160, 80);
+    runFrames();
 
     expect(card.style.getPropertyValue("--mx")).toBe("");
   });

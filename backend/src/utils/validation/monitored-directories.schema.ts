@@ -12,6 +12,8 @@ export const MAX_PATH_LENGTH = 260;
 // Sem caracteres de controle nem os proibidos em nomes (" < > | ? *).
 const DRIVE_PATH = /^[A-Za-z]:\\/;
 const UNC_PATH = /^\\\\[^\\]+\\[^\\]+/;
+// Caracteres de controle são proibidos de propósito (regra no-control-regex desligada só aqui).
+// eslint-disable-next-line no-control-regex
 const FORBIDDEN = /[\u0000-\u001f"<>|?*]/;
 
 // Tira barras do fim (C:\Dados\ vira C:\Dados), mas mantém a raiz (C:\).
