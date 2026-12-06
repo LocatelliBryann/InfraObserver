@@ -7,6 +7,7 @@ O dashboard segue a **WCAG 2.1, níveis A e AA**, a norma "Core" de acessibilida
 | Verificação | Ferramenta | Onde roda | O que pega |
 |---|---|---|---|
 | Regras WCAG 2.1 A/AA nas telas | [axe-core](https://github.com/dequelabs/axe-core) (o motor do Lighthouse) com [@axe-core/playwright](https://www.npmjs.com/package/@axe-core/playwright) | E2E, no Chrome de verdade, com API e banco: login, dashboard, dispositivos e clientes ([`e2e/tests/accessibility.spec.ts`](../e2e/tests/accessibility.spec.ts)) | Contraste de cores, nomes acessíveis, rótulos de formulário, estrutura de títulos e listas, ARIA válido |
+| Reflow e teclado no celular | Playwright em 320 px e 768 px | E2E: login, dashboard, dispositivos e clientes, e o menu do celular ([`e2e/tests/responsive.spec.ts`](../e2e/tests/responsive.spec.ts)) | Rolagem para o lado, botões e campos cortados na borda, abrir e fechar o menu (inclusive com Esc) |
 | Regras WCAG nos componentes | axe-core no Vitest ([`frontend/tests/a11y.ts`](../frontend/tests/a11y.ts)) | Testes do frontend: app inteiro (dashboard, dispositivos, clientes), login e cards de dispositivos | As mesmas regras, menos contraste (o jsdom não calcula cores) |
 | Regras no código | oxlint com o plugin `jsx-a11y` ([`frontend/.oxlintrc.json`](../frontend/.oxlintrc.json)) | Lint do frontend, no CI | `alt` em imagens, `label` ligado ao campo, `onClick` com teclado, papéis ARIA válidos |
 
@@ -20,7 +21,8 @@ Uma violação nova faz o CI falhar.
 | 1.3.1 Informação e relações | Títulos em hierarquia, listas como `<ul>`, tabelas com cabeçalho, campos com `<label>` (visível ou `sr-only`) |
 | 1.4.1 Uso de cor | O status nunca depende só da cor: o ponto colorido vem com o texto "Online", "Alerta" ou "Offline" |
 | 1.4.3 Contraste mínimo (4,5:1) | Paleta conferida pelo axe no navegador. O cinza do texto secundário (`slate-500`) foi clareado para passar de 4,5:1 sobre o fundo; botões de ação usam texto escuro sobre verde-água (8,3:1) |
-| 2.1.1 Teclado | Tudo funciona pelo teclado: menus, filtros, botões e formulários são elementos nativos (`button`, `a`, `select`, `input`) |
+| 1.4.10 Reflow | Em 320 px de largura nenhuma tela rola para o lado nem corta botões ou campos: no celular o menu vira uma barra no topo com o botão **Menu**, os cards empilham e a lista de tokens segue a largura do card. Conferido pelo E2E em 320 px e 768 px |
+| 2.1.1 Teclado | Tudo funciona pelo teclado: menus, filtros, botões e formulários são elementos nativos (`button`, `a`, `select`, `input`). A lista de alertas, quando ganha rolagem, recebe foco pelo Tab para rolar com as setas. No celular, Esc fecha o menu e devolve o foco ao botão |
 | 2.3.3 Animações por interação | Com "reduzir movimento" ligado no sistema (`prefers-reduced-motion`), as animações param. O teste de acessibilidade do E2E roda nesse modo |
 | 2.4.1 Pular blocos | Link "Pular para o conteúdo", o primeiro item da página, que aparece ao receber foco pelo Tab |
 | 2.4.7 Foco visível | Contorno de foco verde-água em todos os elementos (`:focus-visible`) |

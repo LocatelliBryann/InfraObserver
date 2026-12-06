@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Navigate,
   Route,
@@ -48,6 +49,28 @@ const CLIENTS_PAGE_DESCRIPTION =
 
 function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Celular e tablet em pé (abaixo de 768px): o menu vira uma barra no topo e
+  // abre pelo botão, para o conteúdo não ficar embaixo da lista de páginas.
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuButton = useRef<HTMLButtonElement>(null);
+
+  // Esc fecha o menu do celular e devolve o foco ao botão que o abriu.
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return undefined;
+    }
+
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        mobileMenuButton.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [mobileMenuOpen]);
+
   const { pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const onClientsPage = pathname === ROUTES.clients;
@@ -247,13 +270,13 @@ function App() {
         </a>
 
         <aside
-          className={`relative w-full border-b border-slate-800/80 bg-slate-900/95 p-6 transition-all duration-300 md:sticky md:top-0 md:h-screen md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r md:border-slate-800/80 ${
+          className={`sticky top-0 z-30 max-h-dvh w-full overflow-y-auto border-b border-slate-800/80 bg-slate-900 p-4 md:bg-slate-900/95 transition-all duration-300 md:h-screen md:max-h-none md:shrink-0 md:border-b-0 md:border-r md:border-slate-800/80 md:p-6 ${
             sidebarCollapsed ? "md:w-20" : "md:w-64"
           }`}
         >
           <div
-            className={`mb-10 flex items-center gap-3 ${
-              sidebarCollapsed ? "justify-center" : ""
+            className={`flex items-center gap-3 md:mb-10 ${
+              sidebarCollapsed ? "md:justify-center" : ""
             }`}
           >
             <BrandMark size={36} className="shrink-0 text-slate-100" />
@@ -269,23 +292,41 @@ function App() {
                 </p>
               </div>
             )}
+
+            <button
+              ref={mobileMenuButton}
+              type="button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="menu-principal"
+              className="ml-auto flex h-10 items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-800/60 px-3 text-sm font-medium text-slate-300 transition-colors hover:border-cyan-500/60 hover:text-cyan-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500/50 md:hidden"
+            >
+              {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              Menu
+            </button>
           </div>
 
-          <SidebarNavigation
-            collapsed={sidebarCollapsed}
-            onToggle={() =>
-              setSidebarCollapsed((current) => !current)
-            }
-          />
-
-          {!sidebarCollapsed && (
-            <PlatformStatus
-              status={platformStatus}
-              description={platformDescription}
+          <div
+            id="menu-principal"
+            className={mobileMenuOpen ? "mt-6 md:mt-0" : "hidden md:block"}
+          >
+            <SidebarNavigation
+              collapsed={sidebarCollapsed}
+              onNavigate={() => setMobileMenuOpen(false)}
+              onToggle={() =>
+                setSidebarCollapsed((current) => !current)
+              }
             />
-          )}
 
-          <UserMenu collapsed={sidebarCollapsed} />
+            {!sidebarCollapsed && (
+              <PlatformStatus
+                status={platformStatus}
+                description={platformDescription}
+              />
+            )}
+
+            <UserMenu collapsed={sidebarCollapsed} />
+          </div>
         </aside>
 
         <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 overflow-hidden focus:outline-none">
