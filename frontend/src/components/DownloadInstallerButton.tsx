@@ -53,7 +53,8 @@ export function DownloadInstallerButton({
     <span className="inline-flex flex-col items-start gap-1">
       <button
         type="button"
-        aria-label={ariaLabel ?? `Baixar o instalador de ${clientName}`}
+        // O nome acessível começa pelo texto visível (WCAG 2.5.3, "rótulo no nome").
+        aria-label={ariaLabel ?? `Baixar instalador de ${clientName}`}
         disabled={state === "busy"}
         onClick={() => void handleClick()}
         className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/50 px-3 py-1.5 text-xs font-medium text-cyan-300 hover:border-cyan-400 hover:text-cyan-200 disabled:opacity-50"

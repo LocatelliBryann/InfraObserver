@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+import { seededClientName } from "./env";
 import { signIn } from "./helpers";
 
 // Acessibilidade no navegador de verdade (WCAG 2.1 A e AA), inclusive o
@@ -41,8 +42,16 @@ test.describe("Acessibilidade", () => {
     await expect(page.getByRole("heading", { name: "Dispositivos" })).toBeVisible();
     await expectNoViolations(page);
 
+    // O cliente do global-setup tem PC e token ativo: assim os botões do token
+    // (copiar, baixar instalador, revogar) entram na verificação.
     await page.goto("/clientes");
-    await expect(page.getByRole("heading", { name: "Clientes" })).toBeVisible();
+    await page
+      .getByRole("list", { name: "Lista de clientes" })
+      .getByText(seededClientName())
+      .click();
+    await expect(
+      page.getByRole("list", { name: "Tokens de instalação" }).getByText("Ativo"),
+    ).toBeVisible();
     await expectNoViolations(page);
   });
 });

@@ -549,19 +549,19 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
                           <>
                             <RevealCopyButton
                               label="Copiar token"
-                              ariaLabel={`Copiar o token ${token.prefix}`}
+                              ariaLabel={`Copiar token ${token.prefix}`}
                               reveal={() => clientsService.revealEnrollmentToken(client.id, token.id)}
                             />
 
                             <DownloadInstallerButton
                               clientName={client.name}
-                              ariaLabel={`Baixar o instalador com o token ${token.prefix}`}
+                              ariaLabel={`Baixar instalador do token ${token.prefix}`}
                               getToken={() => clientsService.revealEnrollmentToken(client.id, token.id)}
                             />
 
                             <RevealCopyButton
                               label="Copiar comando"
-                              ariaLabel={`Copiar o comando de instalação do token ${token.prefix}`}
+                              ariaLabel={`Copiar comando do token ${token.prefix}`}
                               reveal={async () =>
                                 silentInstallCommand(
                                   getServerUrl(),
@@ -581,7 +581,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
 
                         <button
                           type="button"
-                          aria-label={`Revogar o token ${token.prefix}`}
+                          aria-label={`Revogar token ${token.prefix}`}
                           onClick={() => setConfirmingTokenId(token.id)}
                           className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-rose-500/60 hover:text-rose-400"
                         >

@@ -16,8 +16,9 @@ export default async function globalSetup() {
       throw new Error(`Login do administrador falhou: ${login.status()}`);
     }
 
+    const clientName = `E2E ${Date.now()}`;
     const client = await api.post("/api/v1/clients", {
-      data: { name: `E2E ${Date.now()}` },
+      data: { name: clientName },
     });
     if (!client.ok()) {
       throw new Error(`Criar cliente falhou: ${client.status()}`);
@@ -26,6 +27,7 @@ export default async function globalSetup() {
 
     // Os testes filtram o dashboard por este cliente (variável herdada pelos workers).
     process.env.E2E_SEEDED_CLIENT_ID = String(clientId);
+    process.env.E2E_SEEDED_CLIENT_NAME = clientName;
 
     const enrollmentToken = await api.post(
       `/api/v1/clients/${clientId}/enrollment-tokens`,
