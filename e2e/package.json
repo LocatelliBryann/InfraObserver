@@ -9,6 +9,7 @@
   },
   "license": "MIT",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.65.0",
     "@types/node": "^22.10.0"
   }

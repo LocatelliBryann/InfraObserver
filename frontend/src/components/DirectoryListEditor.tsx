@@ -60,7 +60,7 @@ export function DirectoryListEditor({ draft, emptyMessage }: DirectoryListEditor
           placeholder="D:\Compartilhado\Escrituras ou \\servidor\pasta"
           aria-invalid={error !== null}
           aria-describedby={error ? errorId : undefined}
-          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none"
+          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
         />
 
         <button

@@ -181,7 +181,7 @@ export function FileEventsSection({
             onChange={(event) => setSearchText(event.target.value)}
             aria-label="Buscar por arquivo, pasta ou usuário"
             placeholder="Buscar por arquivo, pasta, usuário, programa ou IP"
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-9 text-sm text-slate-100 outline-none transition-colors placeholder:text-slate-600 focus:border-cyan-500 [&::-webkit-search-cancel-button]:appearance-none"
+            className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-9 text-sm text-slate-100 outline-none transition-colors placeholder:text-slate-500 focus:border-cyan-500 [&::-webkit-search-cancel-button]:appearance-none"
           />
 
           {hasFilters && (
@@ -271,7 +271,7 @@ function FileEventItem({ event }: { event: FileEvent }) {
       {hasOrigin ? (
         <div className="mt-3 space-y-1 text-xs">
           <p className="break-all text-slate-500">
-            <span className="text-slate-600">De </span>
+            <span className="text-slate-500">De </span>
             {event.previousPath}
           </p>
           <p className="flex gap-1 break-all text-slate-300">
@@ -317,7 +317,7 @@ function FileEventItem({ event }: { event: FileEvent }) {
           </span>
         ) : (
           <span
-            className="text-slate-600"
+            className="text-slate-500"
             title="Usuário com sessão aberta no computador na hora do evento (sem auditoria do Windows)"
           >
             Usuário da sessão

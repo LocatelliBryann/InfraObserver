@@ -54,6 +54,10 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
 
+      # Depois do generate: o ESLint usa os tipos do Prisma Client.
+      - name: Lint (ESLint)
+        run: npm run lint
+
       - name: Run database migrations
         run: npx prisma migrate deploy
 
@@ -94,6 +98,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint (oxlint)
+        run: npm run lint
+
       - name: Run tests with coverage
         run: npm run test:coverage
 
@@ -129,7 +136,10 @@ jobs:
           cache-dependency-path: agent/requirements.txt
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt ruff==0.16.9
+
+      - name: Lint (Ruff)
+        run: ruff check .
 
       - name: Run tests with coverage
         run: python -m pytest --cov=src --cov-report=xml --cov-report=term

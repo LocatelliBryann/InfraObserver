@@ -1,6 +1,6 @@
 /**
- * Fundo da aplicação: grade de pontos e três luzes difusas que se movem
- * devagar (paradas para quem pediu menos movimento). Só decoração.
+ * Fundo da aplicação: grade de pontos e três luzes difusas paradas
+ * (sem animação nem desfoque, para não pesar na GPU). Só decoração.
  */
 export function Backdrop() {
   return (

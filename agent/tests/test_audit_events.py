@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from audit_samples import access_4663, deleted_4660, event_xml, share_5145
+
 from src.audit.events import DELETE, parse_event, record_id_of
 
 
@@ -16,7 +17,7 @@ def test_parses_an_object_access_event():
     assert record.process == r"C:\Windows\explorer.exe"
     assert record.handle_id == "0x1a4"
     assert record.source_ip is None
-    assert record.occurred_at == datetime(2026, 11, 12, 22, 10, 5, 123456, tzinfo=timezone.utc)
+    assert record.occurred_at == datetime(2026, 11, 12, 22, 10, 5, 123456, tzinfo=UTC)
 
 
 def test_parses_paths_with_accents():

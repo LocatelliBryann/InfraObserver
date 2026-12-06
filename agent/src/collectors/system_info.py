@@ -28,4 +28,3 @@ class SystemInfoCollector:
             os_name=platform.system(),
             os_version=platform.release(),
         )
-    

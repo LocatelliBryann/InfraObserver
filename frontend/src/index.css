@@ -18,7 +18,8 @@
   --color-slate-200: #c9d6e8;
   --color-slate-300: #a5b6cf;
   --color-slate-400: #8195b3;
-  --color-slate-500: #5f7392;
+  /* Clareado para texto secundário passar no contraste mínimo da WCAG (4,5:1). */
+  --color-slate-500: #7a8eae;
   --color-slate-600: #435674;
   --color-slate-700: #2b3d58;
   --color-slate-800: #1b2b43;
@@ -114,24 +115,25 @@ h3,
 }
 
 .io-aurora {
+  /* Luzes paradas: o degradê radial já é suave, sem filter: blur nem
+     animação contínua (eram o maior custo de GPU da página). */
   position: absolute;
   width: 52vmax;
   height: 52vmax;
   border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.32;
+  opacity: 0.28;
 }
 
 .io-aurora--signal {
   top: -22vmax;
   right: -12vmax;
-  background: radial-gradient(circle, var(--color-signal) 0%, transparent 65%);
+  background: radial-gradient(circle, var(--color-signal) 0%, transparent 70%);
 }
 
 .io-aurora--teal {
   bottom: -28vmax;
   left: -18vmax;
-  background: radial-gradient(circle, var(--color-cyan-600) 0%, transparent 65%);
+  background: radial-gradient(circle, var(--color-cyan-600) 0%, transparent 70%);
   opacity: 0.22;
 }
 
@@ -140,7 +142,7 @@ h3,
   left: 40%;
   width: 34vmax;
   height: 34vmax;
-  background: radial-gradient(circle, #2a6fdb 0%, transparent 65%);
+  background: radial-gradient(circle, #2a6fdb 0%, transparent 70%);
   opacity: 0.12;
 }
 
@@ -152,11 +154,12 @@ h3,
   background:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-slate-800) 55%, transparent),
-      color-mix(in srgb, var(--color-slate-900) 85%, transparent)
+      color-mix(in srgb, var(--color-slate-800) 70%, var(--color-slate-950)),
+      color-mix(in srgb, var(--color-slate-900) 94%, transparent)
     ) !important;
   border-color: color-mix(in srgb, var(--color-slate-700) 70%, transparent) !important;
-  backdrop-filter: blur(14px);
+  /* Sem backdrop-filter: o desfoque por baixo de cada painel era refeito a
+     cada quadro e pesava na GPU; o fundo quase opaco dá o mesmo efeito. */
   box-shadow:
     inset 0 1px 0 color-mix(in srgb, var(--color-slate-300) 9%, transparent),
     0 20px 40px -24px rgb(0 0 0 / 0.7);
@@ -296,6 +299,8 @@ h3,
     color-mix(in srgb, var(--color-signal-bright) 40%, transparent) 359deg,
     transparent 360deg
   );
+  /* Gira numa camada própria: o navegador só roda a imagem, sem repintar. */
+  will-change: transform;
 }
 
 @media (max-width: 1023px) {
@@ -385,18 +390,6 @@ h3,
 /* ---------- Animações (só para quem não pediu menos movimento) ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .io-aurora--signal {
-    animation: io-drift-a 26s ease-in-out infinite alternate;
-  }
-
-  .io-aurora--teal {
-    animation: io-drift-b 32s ease-in-out infinite alternate;
-  }
-
-  .io-aurora--sky {
-    animation: io-drift-c 40s ease-in-out infinite alternate;
-  }
-
   /* Entrada em sequência das seções, uma vez, ao abrir a página. */
   .io-reveal {
     animation: io-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -413,7 +406,7 @@ h3,
   }
 
   .io-radar::before {
-    animation: io-spin 6s linear infinite;
+    animation: io-spin 8s linear infinite;
   }
 
   .io-radar-blip {
@@ -428,6 +421,11 @@ h3,
     animation: io-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
   }
 
+  .io-live.io-live--still::before {
+    animation: none;
+    opacity: 0;
+  }
+
   /* O anel do logo se desenha uma vez ao abrir; o desenho final é o logo
      original, sem sombra nem degradê (regras em docs/brand). */
   .io-brand-ring {
@@ -436,35 +434,15 @@ h3,
   }
 }
 
-@keyframes io-drift-a {
-  to {
-    transform: translate(-8vmax, 10vmax) scale(1.12);
-  }
-}
-
-@keyframes io-drift-b {
-  to {
-    transform: translate(10vmax, -8vmax) scale(1.08);
-  }
-}
-
-@keyframes io-drift-c {
-  to {
-    transform: translate(-12vmax, -6vmax) scale(0.9);
-  }
-}
-
 @keyframes io-rise {
   from {
     opacity: 0;
     transform: translateY(14px);
-    filter: blur(4px);
   }
 
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 

@@ -1,5 +1,6 @@
-import psutil
 from dataclasses import dataclass
+
+import psutil
 
 
 @dataclass(frozen=True)

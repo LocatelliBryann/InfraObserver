@@ -61,7 +61,7 @@ class FakeWindows:
                 for path in paths
             ]
             if self.powershell_fails:
-                return subprocess.CompletedProcess(args, 1, b"", "Acesso negado".encode("utf-8"))
+                return subprocess.CompletedProcess(args, 1, b"", b"Acesso negado")
             Path(kwargs["env"]["INFRAOBSERVER_AUDIT_RESULT"]).write_text(
                 json.dumps(output), encoding="utf-8"
             )

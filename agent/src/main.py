@@ -5,6 +5,12 @@ import platform
 import sys
 from pathlib import Path
 
+from src.audit.actor_index import AuditIndex
+from src.audit.enricher import AuditEnricher
+from src.audit.event_log import SecurityEventLog
+from src.audit.poller import AuditPoller
+from src.audit.service import WindowsAuditService
+from src.audit.setup import WindowsAuditConfigurator
 from src.collectors.cpu import CpuCollector
 from src.collectors.disk import DiskCollector
 from src.collectors.memory import MemoryCollector
@@ -16,28 +22,22 @@ from src.config.config_file import agent_id_file_for, load_configuration
 from src.config.credential_store import save_agent_token
 from src.config.settings import AgentSettings
 from src.core.agent import Agent
-from src.services.http_client import HttpClient
-from src.services.metrics_service import MetricsService
-from src.services.outbox import Outbox, OutboxSender
-from src.services.registration_service import RegistrationService
-from src.services.update_service import UpdateService
-from src.watchers.file_observer_factory import create_file_observer
-from src.services.file_event_service import FileEventService
-from src.services.file_observer_service import FileObserverGroupService
 from src.services.directory_sync_service import (
     STORE_FILE_NAME,
     DirectorySyncService,
     RemoteDirectoriesStore,
 )
+from src.services.file_event_service import FileEventService
+from src.services.file_observer_service import FileObserverGroupService
+from src.services.http_client import HttpClient
+from src.services.metrics_service import MetricsService
+from src.services.outbox import Outbox, OutboxSender
+from src.services.registration_service import RegistrationService
+from src.services.update_service import UpdateService
+from src.version import __version__
 from src.watchers.default_directories import default_monitored_directories
 from src.watchers.file_filter import FileEventFilter
-from src.audit.actor_index import AuditIndex
-from src.audit.enricher import AuditEnricher
-from src.audit.event_log import SecurityEventLog
-from src.audit.poller import AuditPoller
-from src.audit.service import WindowsAuditService
-from src.audit.setup import WindowsAuditConfigurator
-from src.version import __version__
+from src.watchers.file_observer_factory import create_file_observer
 
 logger = logging.getLogger(__name__)
 

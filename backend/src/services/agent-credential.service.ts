@@ -108,7 +108,8 @@ export class AgentCredentialService {
     const existing = await this.endpoints.findByAgentId(input.agentId);
 
     if (
-      existing?.clientId != null &&
+      existing?.clientId !== null &&
+      existing?.clientId !== undefined &&
       existing.clientId !== token.clientId
     ) {
       throw new EndpointOwnedByAnotherClientError();

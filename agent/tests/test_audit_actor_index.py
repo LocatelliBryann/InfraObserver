@@ -1,6 +1,7 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from audit_samples import access_4663, deleted_4660, share_5145
+
 from src.audit.actor_index import (
     AuditIndex,
     display_user,
@@ -10,7 +11,7 @@ from src.audit.actor_index import (
 )
 from src.audit.events import parse_event
 
-AT = datetime(2026, 11, 12, 22, 10, 5, 123456, tzinfo=timezone.utc)
+AT = datetime(2026, 11, 12, 22, 10, 5, 123456, tzinfo=UTC)
 
 
 class FakeClock:

@@ -270,20 +270,22 @@ Detalhes, métricas e alertas em [docs/observability.md](docs/observability.md).
 
 ## Qualidade e testes
 
-Todo push e pull request passa pelo pipeline de CI: testes dos três módulos com cobertura, build e análise estática no **SonarQube Cloud**, que comenta o resultado do Quality Gate em cada pull request.
+Todo push e pull request passa pelo pipeline de CI: lint, testes dos três módulos com cobertura, testes de acessibilidade, build e análise estática no **SonarQube Cloud**, que comenta o resultado do Quality Gate em cada pull request.
 
-| Módulo | Testes | Cobertura de linhas |
-|---|---|---|
-| Backend | 309 (unitários, de rota e de integração com PostgreSQL) | ~92% |
-| Frontend | 173 (componentes, hooks e serviços) | ~95% |
-| Agente | 243 | ~99% |
-| E2E | 5 (Playwright: login, dashboard e clientes no navegador, com API e banco de verdade) | - |
+| Módulo | Lint | Testes | Cobertura de linhas |
+|---|---|---|---|
+| Backend | ESLint + typescript-eslint (com checagem de tipos) | 406 (unitários, de rota e de integração com PostgreSQL) | ~95% |
+| Frontend | oxlint (regras de React, hooks, TypeScript e acessibilidade `jsx-a11y`) | 255 (componentes, hooks, serviços e acessibilidade com axe) | ~96% |
+| Agente | Ruff | 273 | ~99% |
+| E2E | - | 7 (Playwright: login, dashboard, clientes e acessibilidade WCAG no navegador, com API e banco de verdade) | - |
 
 ```bash
-cd backend  && npm run test:coverage
-cd frontend && npm run test:coverage
-cd agent    && python -m pytest --cov=src
+cd backend  && npm run lint && npm run test:coverage
+cd frontend && npm run lint && npm run test:coverage
+cd agent    && ruff check . && python -m pytest --cov=src
 ```
+
+Conformidade com as normas do Playbook: **LGPD** ([docs/security.md](docs/security.md) e seção 6 da RFC), **acessibilidade WCAG 2.1 AA** ([docs/acessibilidade.md](docs/acessibilidade.md)) e **licenças de terceiros** ([docs/licencas-de-terceiros.md](docs/licencas-de-terceiros.md)).
 
 Além dos testes do CI, a validação da RFC (seção 7.1) tem teste de carga com k6 (workflow **Load Test**, sob demanda), medição de CPU do agente e teste de usabilidade (SUS). Scripts em [`validation/`](validation) e resultados em [docs/validacao.md](docs/validacao.md).
 
@@ -329,10 +331,12 @@ InfraObserver/
 - [RFC do projeto (PDF)](docs/RFC-InfraObserver.pdf): visão do produto, requisitos, casos de uso, fluxos, arquitetura C4 e modelo de dados
 - [RFC em Markdown](docs/rfc.md)
 - [Agente no Windows](docs/agent-windows.md): instalador, serviço, instalação silenciosa, logs e build do instalador
-- [Guia de deploy em produção (Azure)](docs/deploy.md): arquitetura de produção, CD, rollback e operação
+- [Guia de deploy em produção (Azure)](docs/deploy.md): ambientes (desenvolvimento, CI e produção), arquitetura de produção, CD, rollback e operação
 - [Observabilidade](docs/observability.md): métricas, logs, alertas e acesso ao Grafana
 - [Validação](docs/validacao.md): teste de carga, consumo do agente, usabilidade (SUS), E2E e piloto
 - [Segurança](docs/security.md): login do administrador, sessão, proteção contra força bruta, CSRF e XSS
+- [Acessibilidade](docs/acessibilidade.md): WCAG 2.1 AA, testes automáticos com axe e como testar à mão
+- [Licenças de terceiros](docs/licencas-de-terceiros.md): bibliotecas e serviços usados, licenças e o que cada uma exige
 - [Documento do projeto](docs/Project.md)
 - [Identidade visual](docs/brand/README.md): logo, cores, tipografia e regras de uso
 - [Como contribuir](CONTRIBUTING.md)

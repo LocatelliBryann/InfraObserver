@@ -1,5 +1,6 @@
-import pytest
 from unittest.mock import Mock
+
+import pytest
 
 from src.collectors.system_info import SystemInfo
 from src.config.settings import AgentSettings

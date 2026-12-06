@@ -27,7 +27,7 @@ describe("registerDomainMetrics", () => {
       },
     };
 
-    registerDomainMetrics(registry, sources as never, createLog());
+    registerDomainMetrics(registry, sources, createLog());
     const output = await registry.metrics();
 
     expect(output).toContain('infraobserver_endpoints{status="ONLINE"} 2');
@@ -53,7 +53,7 @@ describe("registerDomainMetrics", () => {
       {
         endpointHealth: { findAll: vi.fn().mockResolvedValue([]) },
         alerts: { findActive },
-      } as never,
+      },
       createLog(),
     );
 
@@ -76,7 +76,7 @@ describe("registerDomainMetrics", () => {
         alerts: {
           findActive: vi.fn().mockRejectedValue(new Error("db down")),
         },
-      } as never,
+      },
       log,
     );
 

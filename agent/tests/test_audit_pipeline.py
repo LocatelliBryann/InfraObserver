@@ -1,14 +1,10 @@
-import json
 import logging
-import subprocess
 import threading
-from datetime import datetime, timezone
-from pathlib import Path
+from datetime import UTC, datetime
 from unittest.mock import Mock
 
-import pytest
-
 from audit_samples import access_4663, share_5145
+
 from src.audit.actor_index import AuditIndex
 from src.audit.enricher import AuditEnricher, enrich
 from src.audit.event_log import SecurityEventLog, build_query
@@ -17,7 +13,7 @@ from src.audit.poller import AuditPoller
 from src.audit.service import WindowsAuditService
 from src.watchers.file_event import FileEvent, FileEventType
 
-AT = datetime(2026, 11, 12, 22, 10, 5, tzinfo=timezone.utc)
+AT = datetime(2026, 11, 12, 22, 10, 5, tzinfo=UTC)
 DOC = r"C:\Users\maria\Documents\relatorio.docx"
 
 

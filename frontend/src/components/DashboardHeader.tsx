@@ -72,7 +72,7 @@ export function DashboardHeader({
 
         <div className="flex flex-col items-start gap-3 lg:items-end">
           <div
-            className={`flex items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/70 px-3 py-2 text-xs font-medium backdrop-blur ${statusColor}`}
+            className={`flex items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/90 px-3 py-2 text-xs font-medium ${statusColor}`}
           >
             <StatusIcon
               size={15}
