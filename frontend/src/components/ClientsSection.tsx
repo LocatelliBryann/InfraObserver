@@ -444,8 +444,10 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
   }
 
   return (
-    <div className="min-w-0 io-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    // @container: o layout segue a largura do card, não a da tela (no tablet
+    // o menu lateral ocupa parte da tela e os botões não cabiam numa linha).
+    <div className="@container min-w-0 io-card rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
         <h4 className="min-w-0 truncate text-sm font-semibold text-slate-200">
           Tokens de instalação · {client.name}
         </h4>
@@ -505,7 +507,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
               return (
                 <li
                   key={token.id}
-                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 py-3 @3xl:flex-row @3xl:items-center @3xl:justify-between"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -525,7 +527,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
 
                   {status === "active" &&
                     (confirmingTokenId === token.id ? (
-                      <div className="flex shrink-0 gap-2">
+                      <div className="flex shrink-0 flex-wrap gap-2">
                         <button
                           type="button"
                           disabled={busy}

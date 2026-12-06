@@ -107,7 +107,12 @@ export function DevicesPage({ clientFilter, clients = [], onClientFilterChange }
                     : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
                 }`}
               >
-                {option.label} <span className="tabular-nums text-slate-500">{counts[option.value]}</span>
+                {option.label}{" "}
+                <span
+                  className={`tabular-nums ${status === option.value ? "text-cyan-200" : "text-slate-500"}`}
+                >
+                  {counts[option.value]}
+                </span>
               </button>
             ))}
           </div>

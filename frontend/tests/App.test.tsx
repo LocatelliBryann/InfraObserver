@@ -136,6 +136,44 @@ describe("App", () => {
     expect(document.getElementById("conteudo")?.tagName).toBe("MAIN");
   });
 
+  it("no celular, o botão Menu abre o menu e escolher uma página fecha", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    const menuButton = screen.getByRole("button", { name: "Menu" });
+    const menu = document.getElementById("menu-principal");
+
+    expect(menuButton).toHaveAttribute("aria-controls", "menu-principal");
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveClass("hidden");
+
+    await user.click(menuButton);
+
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    expect(menu).not.toHaveClass("hidden");
+
+    await user.click(screen.getByRole("link", { name: "Clientes" }));
+
+    expect(screen.getByRole("heading", { name: "Clientes" })).toBeInTheDocument();
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveClass("hidden");
+  });
+
+  it("no celular, Esc fecha o menu e devolve o foco ao botão", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    const menuButton = screen.getByRole("button", { name: "Menu" });
+    await user.click(menuButton);
+    await user.tab();
+    expect(menuButton).not.toHaveFocus();
+
+    await user.keyboard("{Escape}");
+
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    expect(menuButton).toHaveFocus();
+  });
+
   it("deve renderizar o dashboard", () => {
     renderApp();
 
