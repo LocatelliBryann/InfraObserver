@@ -127,10 +127,29 @@ No agente, a fila de envios guardada enquanto o servidor está fora do ar també
 | Um agente se passar por outro | A credencial só vale para o próprio `agentId` (403 para os outros) |
 | Token em log | O valor dos tokens nunca é registrado: o log guarda só o id e o começo (`ioe_AbCdEfGh`) |
 | CSRF (outro site usando a sessão) | Cookie `SameSite=Strict`, CORS só para as origens liberadas e checagem da origem no login e no logout (`middlewares/same-origin.middleware.ts`) |
-| XSS (roubo da sessão por script) | O cookie é `httpOnly`; o React escapa todo texto exibido; `helmet` envia os cabeçalhos de segurança |
+| XSS (roubo da sessão por script) | O cookie é `httpOnly`; o React escapa todo texto exibido; a CSP do dashboard só aceita script e estilo do próprio site, sem nada inline, então um texto injetado não executa; `helmet` envia os cabeçalhos de segurança da API |
+| Rebaixar a conexão para HTTP | HSTS: depois do primeiro acesso por HTTPS, o navegador recusa HTTP no domínio por 1 ano |
+| Dashboard dentro de outro site (clickjacking) | `frame-ancestors 'none'` na CSP e `X-Frame-Options: DENY` |
+| Dados da API guardados em cache | Respostas da API com `Cache-Control: no-store`; nada fica no cache do navegador nem de proxies |
 | SQL injection | Prisma usa consultas parametrizadas; toda entrada passa por Zod |
 | Senha em log | O logger registra só o e-mail das tentativas erradas e remove o cabeçalho `Authorization` |
 | Token adulterado ou expirado | A assinatura e a validade são conferidas; a resposta é 401 e o dashboard volta para o login |
+
+## Cabeçalhos HTTP
+
+O Caddy ([`frontend/Caddyfile`](../frontend/Caddyfile)) envia estes cabeçalhos. Os testes E2E (`e2e/tests/headers.spec.ts`) rodam com esse mesmo arquivo no CI, conferem cada um e abrem as páginas do dashboard confirmando que a CSP não bloqueia nada.
+
+| Cabeçalho | Valor | Para quê |
+|---|---|---|
+| `Content-Security-Policy` | `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'` | Script, estilo, imagem, fonte e chamadas só do próprio site, sem nada inline. Vale para as páginas do dashboard; o Grafana (`/grafana`) usa a configuração dele |
+| `Strict-Transport-Security` | `max-age=31536000` | Só HTTPS no domínio por 1 ano |
+| `X-Content-Type-Options` | `nosniff` | O navegador não adivinha o tipo do arquivo |
+| `X-Frame-Options` | `DENY` | Nenhum site coloca o dashboard num iframe (navegadores antigos) |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Links externos não recebem o caminho das páginas |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` | O dashboard não usa câmera, microfone, localização nem pagamento |
+| `Cache-Control` | `no-store` na API | Dados do usuário logado não ficam em cache |
+
+As respostas da API também passam pelo `helmet` no backend.
 
 ## Administração
 

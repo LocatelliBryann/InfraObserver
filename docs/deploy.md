@@ -46,6 +46,8 @@ Decisões principais:
 
 - **Caddy** como proxy reverso: emite e renova o certificado HTTPS (Let's Encrypt) sozinho e serve o dashboard e a API no mesmo domínio, sem precisar de CORS em produção.
 - **Banco e API sem portas públicas**: só o Caddy recebe tráfego externo.
+- **Cache no Caddy**: os arquivos do build (`/assets/`, com hash do conteúdo no nome) ficam 1 ano no navegador (`immutable`), então quem volta ao dashboard só baixa a página; o `index.html` é revalidado a cada acesso (`no-cache` com ETag), e uma versão nova aparece assim que é publicada; as respostas da API levam `no-store`, porque têm dados do usuário logado. No backend, a versão mais recente do agente (consulta à API do GitHub) fica 1 hora em memória. Os testes E2E conferem esses cabeçalhos.
+- **Cabeçalhos de segurança no Caddy**: CSP, HSTS e os demais ([security.md](security.md#cabeçalhos-http)).
 - **Migrations automáticas**: o container do backend executa `prisma migrate deploy` antes de iniciar.
 - **Imagens versionadas pelo SHA do commit**: cada deploy é rastreável e pode ser revertido.
 - **Agente de demonstração** rodando no próprio servidor, para o dashboard sempre ter dados.
