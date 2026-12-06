@@ -8,7 +8,7 @@ export function PlatformStatus({
   description,
 }: PlatformStatusProps) {
   return (
-    <div className="mt-10 rounded-xl border border-slate-800 bg-slate-950/50 p-4 backdrop-blur">
+    <div className="mt-10 rounded-xl border border-slate-800 bg-slate-950/80 p-4">
       <div className="mb-2 flex items-center gap-2.5 text-emerald-400">
         <span aria-hidden="true" className="io-live" />
 
