@@ -1,19 +1,21 @@
 # Validação do produto
 
-Este documento registra como o InfraObserver é validado e os resultados de cada teste. Os critérios vêm da seção 7.1 da [RFC v1.1](RFC-InfraObserver.pdf). Os scripts ficam na pasta [`validation/`](../validation).
+Este documento registra como o InfraObserver é validado e os resultados de cada teste. Os critérios vêm da seção 7.1 da [RFC v1.2](RFC-InfraObserver.pdf). Os scripts ficam na pasta [`validation/`](../validation).
 
 ## Resumo
 
 | O que validar | Como | Critério de aceite | Resultado |
 |---|---|---|---|
-| Desempenho da API | Teste de carga com k6 | 95% das requisições em menos de 300 ms, sem erros | A preencher (seção 1) |
-| Consumo do agente | Medição de CPU por 24 horas num PC do piloto | Média de CPU abaixo de 2% | A preencher (seção 2) |
-| Usabilidade do dashboard | Questionário SUS após tarefas guiadas | Média de pelo menos 68 | A preencher (seção 3) |
+| Desempenho da API | Teste de carga com k6 | 95% das requisições em menos de 300 ms, sem erros | ✅ p95 de 92,8 ms (agentes) e 93,7 ms (dashboard), 0% de falhas (seção 1) |
+| Consumo do agente | Medição de CPU por 24 horas num PC do piloto | Média de CPU abaixo de 2% | ✅ 0,12% de média (seção 2) |
+| Usabilidade do dashboard | Questionário SUS após tarefas guiadas | Média de pelo menos 68 | ✅ 97,5 com 1 participante (seção 3) |
 | Fluxos principais no navegador | Testes E2E com Playwright no CI | Todos passando | ✅ Em todo PR (seção 4) |
 | Utilidade em ambiente real | Piloto no cartório | Agentes online, eventos com usuário do domínio, sem impacto | ✅ Em andamento (seção 5) |
-| Detecção de inativos e de eventos | Teste manual | OFFLINE após 3 ciclos; evento em até 10 s | A preencher (seção 6) |
+| Detecção de inativos e de eventos | Teste manual | OFFLINE após 3 ciclos; evento em até 10 s | ⚠️ OFFLINE em 3 min 37 s; ✅ evento em cerca de 5 s (seção 6) |
 | Instalação, auditoria e remoção | Smoke test no Windows do CI | Serviço ativo, auditoria ligada e desfeita | ✅ A cada PR do agente (seção 7) |
 | Segurança e retenção | Testes automatizados e log de produção | Credenciais revogadas recusadas; dados com mais de 60 dias removidos | ✅ (seção 8) |
+| Servidor de arquivos | Teste manual no Windows Server do cartório | Alteração e exclusão em pasta compartilhada com o usuário e o IP da estação | ✅ (seção 9) |
+| Multi-cliente e observabilidade | Teste em produção | Usuário de cliente vê só o próprio cliente; traces das requisições no Grafana | ✅ (seção 10) |
 
 ## 1. Teste de carga (k6)
 
@@ -47,7 +49,7 @@ Este documento registra como o InfraObserver é validado e os resultados de cada
 
 | Execução | Cenário | p95 agentes | p95 dashboard | Falhas | Resultado |
 |---|---|---|---|---|---|
-| A preencher (link da execução no Actions) | 50 PCs a cada 60 s, 10 min | | | | |
+| [Load Test, 02/12/2026](https://github.com/LocatelliBryann/InfraObserver/actions/runs/46886990856) | 50 PCs a cada 60 s e 3 dashboards a cada 30 s, 10 min | 92,8 ms | 93,7 ms | 0,00% (997 requisições, 100% das verificações certas) | ✅ Aprovado |
 
 **Achado do teste:** num teste de estresse local (200 PCs enviando a cada 1 segundo, cerca de 250 requisições por segundo), 30% das requisições falharam com `429`.
 
@@ -69,9 +71,11 @@ O padrão é 24 horas, com uma amostra por minuto. Os arquivos vão para `InfraO
 
 **Resultado:**
 
-| PC | Período | CPU média | CPU p95 | CPU máxima | Memória média | Resultado |
-|---|---|---|---|---|---|---|
-| A preencher | | | | | | |
+| PC | Período | Amostras | CPU média | CPU p95 | CPU máxima | Memória média | Resultado |
+|---|---|---|---|---|---|---|---|
+| DELL-C4J46Q3 (Windows 11 Pro, Core i3-10100, 8 processadores lógicos) | 14/11/2026 10:54 a 15/11/2026 10:55 | 1440, a cada 60 s | 0,12% | 0,13% | 0,51% | 81,5 MB (máx. 82,7 MB) | ✅ Aprovado (meta: abaixo de 2%) |
+
+Os arquivos da medição estão em [`validation/results/`](../validation/results): o resumo ([`agent-cpu-20261114-1054.md`](../validation/results/agent-cpu-20261114-1054.md)) e as 1440 amostras ([`agent-cpu-20261114-1054.csv`](../validation/results/agent-cpu-20261114-1054.csv)).
 
 ## 3. Usabilidade (SUS)
 
@@ -80,7 +84,25 @@ O roteiro, as tarefas, o questionário e o cálculo estão em [`validation/sus/R
 - Respostas: anote em `validation/sus/respostas.csv`, com os participantes identificados como P1, P2...
 - Cálculo: `python validation/sus/sus.py validation/sus/respostas.csv` gera as tabelas para colar aqui.
 
-**Resultado:** a preencher.
+**Resultado (dezembro de 2026):** aplicado com 1 participante (P1) que nunca tinha usado o sistema, numa empresa de fora do cartório, com o agente instalado pelo instalador do cliente e o login de usuário de cliente. Por isso as tarefas 2, 4 e 6 foram adaptadas ao que esse login enxerga: achar o PC com mais uso de CPU na página Dispositivos, criar e apagar um arquivo e encontrar o registro, e gerar um token e baixar o instalador. As respostas estão em [`validation/sus/respostas.csv`](../validation/sus/respostas.csv).
+
+| Participante | Nota SUS |
+|---|---|
+| P1 | 97,5 |
+
+- Média: 97,5 (critério: 68 ou mais) — ✅ Aprovado
+- Comentário do participante: "Muito bom"
+
+| Tarefa | Concluíram | Tempo |
+|---|---|---|
+| 1. Quantos computadores estão online | 1 de 1 | 12 s |
+| 2. Computador com mais uso de CPU agora | 1 de 1 | 7 s |
+| 3. CPU de um computador nas últimas 24 horas | 1 de 1 | 19 s |
+| 4. Registro de um arquivo criado e apagado | 1 de 1 | 14 s |
+| 5. Alerta ativo ou histórico de alertas | 1 de 1 | 8 s |
+| 6. Gerar token e baixar o instalador | 1 de 1 | 13 s |
+
+**Limitação:** a RFC prevê de 3 a 5 participantes. Com um só, a nota mostra que o fluxo principal é compreensível para quem nunca viu o sistema, mas não tem valor estatístico. Ampliar a amostra fica como próximo passo.
 
 ## 4. Testes ponta a ponta (E2E)
 
@@ -108,10 +130,10 @@ O teste de senha errada conta para o limite de login (5 erros por IP a cada 15 m
 | Item | Situação |
 |---|---|
 | Ambiente | 1º Registro de Imóveis de Joinville: 45 estações Windows no domínio 1RIJOINVILLE |
-| PCs com o agente | A preencher (por enquanto, o Dell-C4J46Q3, instalado com token de instalação desde a v1.7.0) |
+| PCs com o agente | 10 PCs do cartório em dezembro de 2026 (o primeiro foi o Dell-C4J46Q3, instalado com token de instalação desde a v1.7.0) |
 | Atualização automática | O Dell-C4J46Q3 atualizou sozinho para a 1.9.0 em 13/11/2026 |
 | Auditoria do Windows | Criar, alterar (Bloco de Notas), renomear e apagar (Lixeira e Shift+Delete) aparecem como "Auditado", com o usuário do domínio |
-| Impacto percebido pelos usuários | A preencher |
+| Impacto percebido pelos usuários | Os colaboradores dos 10 PCs aprovaram o uso do sistema, sem reclamações |
 
 Antes de ligar a auditoria em outros PCs do cartório, os colaboradores precisam ser informados, conforme a seção 6.2 da RFC (LGPD).
 
@@ -119,8 +141,10 @@ Antes de ligar a auditoria em outros PCs do cartório, os colaboradores precisam
 
 | Teste | Como | Esperado | Resultado |
 |---|---|---|---|
-| PC desligado | Desligar um PC monitorado e acompanhar o dashboard | OFFLINE e alerta "Endpoint offline" em até 3 minutos (3 ciclos de 60 s) | A preencher |
-| Evento de arquivo | Criar, alterar e apagar um arquivo numa pasta monitorada, cronometrando até aparecer em "Atividade recente" | Até 10 segundos | A preencher |
+| PC desligado | Desligar um PC monitorado e acompanhar o dashboard | OFFLINE e alerta "Endpoint offline" em até 3 minutos (3 ciclos de 60 s) | ⚠️ 3 min 37 s com o serviço do agente parado (ver abaixo) |
+| Evento de arquivo | Criar, alterar e apagar um arquivo numa pasta monitorada, cronometrando até aparecer em "Atividade recente" | Até 10 segundos | ✅ cerca de 5 segundos |
+
+**Sobre o tempo de OFFLINE (dezembro de 2026):** o teste parou o serviço do agente (`Stop-Service InfraObserverAgent`), o que para o backend é igual a desligar o PC. O backend marcou o PC como OFFLINE do jeito previsto, depois de 3 ciclos de coleta sem dados (180 s desde a última métrica). O tempo a mais vem de duas esperas que somam: a verificação de inativos roda a cada 60 s (`OFFLINE_CHECK_INTERVAL_SECONDS`) e o dashboard atualiza a cada 30 s. No pior caso, o PC aparece OFFLINE até cerca de 4 min 30 s depois de parar. A meta de "até 3 minutos" escrita aqui não considerava essas duas esperas; a regra da RFC (OFFLINE após 3 ciclos sem dados) foi cumprida. Se for preciso detectar mais rápido, dá para reduzir `OFFLINE_CHECK_INTERVAL_SECONDS` no `.env` da VM, sem mudar o código.
 
 ## 7. Instalador, auditoria e remoção
 
@@ -135,5 +159,26 @@ O workflow **Agent Windows Installer** testa o instalador num Windows de verdade
 
 ## 8. Segurança e retenção
 
-- **Testes automatizados:** login, sessão, revogação de credenciais e tokens, limite de tentativas e retenção, no backend (309 testes, cerca de 92% de cobertura de linhas).
+- **Testes automatizados:** login, sessão, revogação de credenciais e tokens, limite de tentativas e retenção, no backend. Na v1.14.0 são 406 testes no backend (94,9% de cobertura de linhas) e 249 no frontend (95,9%), além dos testes do agente e dos E2E.
 - **Retenção em produção:** depois do deploy da v1.10.0, o log da API registrou `Data retention enabled` (`retentionDays: 60`) e a primeira limpeza, em 13/11/2026 às 20:38 UTC. A data de corte foi 14/09/2026, com 0 registros removidos, porque a produção tem dados desde 06/11/2026. A limpeza se repete a cada 24 horas.
+
+## 9. Servidor de arquivos
+
+No cartório, as pastas de rede (unidades mapeadas) ficam num Windows Server 2025 (SRVAD01). O agente instalado no servidor liga a auditoria do Windows nas pastas configuradas no dashboard e registra quem mexeu em cada arquivo.
+
+| Item | Resultado |
+|---|---|
+| Auditoria no servidor | `auditpol` com "File System" e "Detailed File Share" em Success (subcategorias pelo GUID, porque o servidor está em inglês) |
+| Pasta monitorada | `E:\Dados`, configurada por cliente no dashboard |
+| Alteração e exclusão feitas de uma estação | Eventos com o selo "Auditado", o usuário do domínio e o IP de origem da estação (192.168.0.209) |
+| Falsos "Modificado" | Filtrados pelo agente (arquivo sem alteração real nos últimos 60 s é ignorado) |
+
+## 10. Multi-cliente e observabilidade em produção
+
+| Teste | Resultado |
+|---|---|
+| Usuário de cliente (login da banca) | Em produção, vê só os PCs, alertas e eventos do próprio cliente; não cadastra clientes nem usuários. Os testes de rota garantem que recursos de outro cliente respondem 404 |
+| Instalador do cliente | Usado no teste de usabilidade (seção 3): o agente foi instalado numa empresa de fora do cartório e o PC apareceu no cliente certo |
+| Traces (OpenTelemetry) | No Grafana (Explore → Tempo), as requisições do dashboard e dos agentes (`POST /api/v1/metrics`, `GET /api/v1/agents/:agentId/config`) aparecem com as consultas SQL; `/health` e `/metrics` ficam de fora |
+| Retenção visível | A página Dispositivos mostra o período de 60 dias e a última limpeza |
+
