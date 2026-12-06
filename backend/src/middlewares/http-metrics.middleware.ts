@@ -5,7 +5,8 @@ import { httpMetrics, type HttpMetrics } from "../observability/metrics";
 // Usa o padrão da rota (/api/v1/alerts/:id) e não a URL real (/api/v1/alerts/42),
 // para não criar uma série nova no Prometheus a cada id diferente.
 export function resolveRouteLabel(req: Request): string {
-  const routePath: unknown = req.route?.path;
+  const route = req.route as { path?: unknown } | undefined;
+  const routePath = route?.path;
 
   if (typeof routePath !== "string") {
     return "unmatched";
