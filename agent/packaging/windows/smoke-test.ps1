@@ -112,7 +112,8 @@ try {
     # Auditoria do Windows: regra na pasta, política ligada e evento 4663 no log
     Assert-True (Wait-Until { Test-AuditRule $AuditDir } 120) "regra de auditoria na pasta monitorada"
     Assert-True (((Get-AuditSetting $FileSystemPolicy) -band 1) -eq 1) "auditoria de Sistema de Arquivos ligada"
-    Assert-True (Test-Path $AuditState) "estado da auditoria guardado para a desinstalação"
+    # O agente grava o estado logo depois de ligar a auditoria: espera em vez de olhar uma vez só.
+    Assert-True (Wait-Until { Test-Path $AuditState } 30) "estado da auditoria guardado para a desinstalação"
 
     $auditedFile = Join-Path $AuditDir "arquivo-auditado.txt"
     Set-Content -Path $auditedFile -Value "teste"
@@ -142,7 +143,7 @@ try {
     Assert-True ((Test-Path $ConfigFile) -and (Test-Path $IdFile)) "configuração e identificador mantidos para reinstalar"
     Assert-True (Wait-Until { -not (Test-AuditRule $AuditDir) } 30) "regra de auditoria removida da pasta"
     Assert-True ((Get-AuditSetting $FileSystemPolicy) -eq $policyBefore) "política de auditoria volta ao que era antes"
-    Assert-True (-not (Test-Path $AuditState)) "estado da auditoria removido"
+    Assert-True (Wait-Until { -not (Test-Path $AuditState) } 30) "estado da auditoria removido"
 
     Write-Host "Todos os testes do instalador passaram."
 }
