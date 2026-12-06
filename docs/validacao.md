@@ -113,6 +113,7 @@ A pasta [`e2e/`](../e2e) tem testes com Playwright que abrem o dashboard num nav
 | Login | Senha errada mostra o erro e não entra. Login certo entra, a sessão continua ao recarregar e, depois de sair, a página protegida volta para o login. |
 | Dashboard | Um PC registrado pela API, do mesmo jeito que o agente faz (token de instalação, credencial, métrica e evento de arquivo), aparece no dashboard filtrado pelo cliente. O evento aparece com o selo "Auditado" e o usuário do domínio. |
 | Clientes | Cadastrar um cliente, gerar um token de instalação e revogá-lo pela tela. |
+| Acessibilidade | O axe-core confere as regras WCAG 2.1 A e AA, inclusive o contraste de cores, na tela de login, no dashboard, em dispositivos e em clientes, com "reduzir movimento" ligado. Zero violações; detalhes em [acessibilidade.md](acessibilidade.md). |
 
 Localmente, com a API e o dashboard rodando (`vite preview` na porta 4173 e a API com `CORS_ORIGINS=http://localhost:4173`):
 
