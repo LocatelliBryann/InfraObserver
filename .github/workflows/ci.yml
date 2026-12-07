@@ -263,6 +263,38 @@ jobs:
             frontend/caddy.log
           if-no-files-found: ignore
 
+  terraform:
+    name: Terraform - Infraestrutura
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infrastructure/terraform
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+
+      # Sem backend e sem conta da Azure: o provider é baixado na versão do
+      # .terraform.lock.hcl e os testes usam o provider simulado.
+      - name: Init
+        run: terraform init -backend=false -input=false -lockfile=readonly
+
+      - name: Formatação
+        run: terraform fmt -check -recursive
+
+      - name: Validate
+        run: terraform validate
+
+      - name: Testes (terraform test)
+        run: terraform test
+
   sonarqube:
     name: SonarQube Cloud
     runs-on: ubuntu-latest
