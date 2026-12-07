@@ -59,7 +59,7 @@ Cada ambiente tem o seu banco, as suas variáveis e o seu ciclo. Nada de desenvo
 | Ambiente | Onde | Banco | Como sobe | Para quê |
 |---|---|---|---|---|
 | Desenvolvimento | Máquina do desenvolvedor | PostgreSQL local em Docker | `docker compose -f infrastructure/docker/docker-compose.yml up -d` + `npm run dev` (ver README). Traces opcionais com `--profile tracing` | Programar e testar à mão, com recarga automática |
-| Integração (CI) | Runner do GitHub Actions, criado e destruído a cada execução | PostgreSQL de serviço, vazio a cada execução | Workflow **CI**, em todo push e pull request | Lint, testes, cobertura, SonarQube Cloud e E2E com a API, o dashboard e o banco de verdade |
+| Integração (CI) | Runner do GitHub Actions, criado e destruído a cada execução | PostgreSQL de serviço, vazio a cada execução | Workflow **CI**, em todo push e pull request | Lint, testes, cobertura, SonarQube Cloud, E2E com a API, o dashboard e o banco de verdade, e os testes do Terraform |
 | Teste de carga | Runner do GitHub Actions | PostgreSQL de serviço | Workflow **Load Test**, sob demanda | k6 com PCs e dashboards simulados, sem tocar na produção |
 | Teste do instalador | Runner Windows do GitHub Actions | API falsa do próprio teste | Workflow **Agent Windows Installer**, em PRs que mexem no agente | Instala, roda como serviço, liga a auditoria e desinstala o agente num Windows limpo |
 | Produção | VM na Azure (`infraobserver.com.br`) | PostgreSQL em Docker na VM, com volume próprio | Automático, pelo workflow **CD**, depois do CI passar na `main` | Uso real (piloto no cartório) e a banca |
@@ -82,6 +82,8 @@ Deixe a senha da chave em branco (o GitHub Actions precisa usá-la sem interaç�
 - `infraobserver_deploy`: chave **privada**, que vai para os secrets do GitHub. Nunca a compartilhe nem a versione.
 
 ## 2. Criar a máquina virtual
+
+> **Com Terraform:** os passos 2 e 3 também estão em código, em [`infrastructure/terraform`](../infrastructure/terraform/README.md). Um `terraform apply` cria a VM, a rede, o firewall e o IP fixo com nome DNS, com os mesmos valores das tabelas abaixo; depois, o guia continua no passo 4. A VM que está no ar hoje foi criada pelo portal, antes desse código.
 
 No [portal da Azure](https://portal.azure.com), vá em **Máquinas virtuais → Criar → Máquina virtual do Azure**:
 

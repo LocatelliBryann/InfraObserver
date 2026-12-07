@@ -131,7 +131,7 @@ Os diagramas C4 (contexto, containers e componentes) e o modelo de dados complet
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Recharts, Vitest, Testing Library |
 | Banco de dados | PostgreSQL 16 |
 | Qualidade e CI | GitHub Actions, SonarQube Cloud |
-| Infraestrutura | Docker, Docker Compose, Caddy (HTTPS), Microsoft Azure |
+| Infraestrutura | Docker, Docker Compose, Caddy (HTTPS), Microsoft Azure, Terraform |
 | Observabilidade | Prometheus, Grafana, node-exporter, OpenTelemetry, Grafana Tempo, pino (logs em JSON) |
 
 ## Como executar
@@ -282,12 +282,14 @@ Todo push e pull request passa pelo pipeline de CI: lint, testes dos três módu
 | Backend | ESLint + typescript-eslint (com checagem de tipos) | 406 (unitários, de rota e de integração com PostgreSQL) | ~95% |
 | Frontend | oxlint (regras de React, hooks, TypeScript e acessibilidade `jsx-a11y`) | 260 (componentes, hooks, serviços e acessibilidade com axe) | ~96% |
 | Agente | Ruff | 273 | ~99% |
+| Infraestrutura (Terraform) | `terraform fmt` + `terraform validate` | 6 (`terraform test` com o provider da Azure simulado: firewall só com 22, 80 e 443, login só por chave, IP fixo, validações) | - |
 | E2E | - | 16 (Playwright: login, dashboard, clientes, acessibilidade WCAG, celular e tablet, cabeçalhos de segurança e cache, com API, banco e o Caddy da produção) | - |
 
 ```bash
 cd backend  && npm run lint && npm run test:coverage
 cd frontend && npm run lint && npm run test:coverage
 cd agent    && ruff check . && python -m pytest --cov=src
+cd infrastructure/terraform && terraform init -backend=false && terraform validate && terraform test
 ```
 
 Conformidade com as normas do Playbook: **LGPD** ([docs/security.md](docs/security.md) e seção 6 da RFC), **acessibilidade WCAG 2.1 AA** ([docs/acessibilidade.md](docs/acessibilidade.md)) e **licenças de terceiros** ([docs/licencas-de-terceiros.md](docs/licencas-de-terceiros.md)).
@@ -318,6 +320,7 @@ InfraObserver/
 - [x] Dashboard com status por endpoint, histórico por período e histórico de alertas
 - [x] CI com testes, cobertura e análise estática (SonarQube Cloud)
 - [x] Deploy em nuvem (Microsoft Azure) com entrega contínua e domínio próprio
+- [x] Infraestrutura da Azure em Terraform, testada no CI
 - [x] Observabilidade da aplicação com Prometheus, Grafana e logs estruturados
 - [x] Rastreamento distribuído com OpenTelemetry e Grafana Tempo
 - [ ] Instrumentar o agente com OpenTelemetry (trace do PC até o banco)
@@ -337,6 +340,7 @@ InfraObserver/
 - [RFC em Markdown](docs/rfc.md)
 - [Agente no Windows](docs/agent-windows.md): instalador, serviço, instalação silenciosa, logs e build do instalador
 - [Guia de deploy em produção (Azure)](docs/deploy.md): ambientes (desenvolvimento, CI e produção), arquitetura de produção, CD, rollback e operação
+- [Infraestrutura como código](infrastructure/terraform/README.md): a VM, a rede e o firewall da Azure em Terraform, com testes e o passo a passo para recriar o ambiente
 - [Observabilidade](docs/observability.md): métricas, logs, alertas e acesso ao Grafana
 - [Validação](docs/validacao.md): teste de carga, consumo do agente, usabilidade (SUS), E2E e piloto
 - [Segurança](docs/security.md): login do administrador, sessão, proteção contra força bruta, CSRF e XSS
