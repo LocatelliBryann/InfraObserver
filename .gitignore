@@ -40,3 +40,9 @@ agent/build/
 agent/src/_build_info.py
 agent/agent-id
 agent/outbox.db*
+
+# Terraform (o .terraform.lock.hcl fica no Git)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
