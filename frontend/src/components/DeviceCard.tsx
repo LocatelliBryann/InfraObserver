@@ -5,28 +5,17 @@ import {
   USAGE_THRESHOLDS,
   usageLevel,
 } from "./EndpointResourceSummary";
-import type { EndpointStatus } from "../services/endpointHealthService";
 import {
   networkRate,
   toPercent,
   type Device,
   type RecentMetric,
 } from "../services/devicesService";
+import { USAGE_LEVEL_FILL, statusToken } from "../design-system";
 
 // O agente coleta a cada 60 s: 5 colunas = últimos 5 minutos.
 export const RECENT_SLOTS = 5;
 
-const STATUS_STYLES: Record<EndpointStatus, { label: string; badge: string; dot: string }> = {
-  ONLINE: { label: "Online", badge: "bg-emerald-500/10 text-emerald-400", dot: "bg-emerald-400" },
-  ALERT: { label: "Alerta", badge: "bg-amber-500/10 text-amber-400", dot: "bg-amber-400" },
-  OFFLINE: { label: "Offline", badge: "bg-rose-500/10 text-rose-400", dot: "bg-rose-500" },
-};
-
-const LEVEL_COLORS = {
-  ok: "bg-emerald-500",
-  warning: "bg-amber-400",
-  critical: "bg-rose-500",
-} as const;
 
 type Resource = "cpu" | "memory" | "disk";
 
@@ -103,7 +92,7 @@ function ResourceRow({ label, resource, samples }: ResourceRowProps) {
           >
             {value !== null && (
               <span
-                className={`w-full ${LEVEL_COLORS[usageLevel(value, USAGE_THRESHOLDS[resource])]}`}
+                className={`w-full ${USAGE_LEVEL_FILL[usageLevel(value, USAGE_THRESHOLDS[resource])]}`}
                 style={{ height: `${Math.max(8, Math.min(100, value))}%` }}
               />
             )}
@@ -115,7 +104,7 @@ function ResourceRow({ label, resource, samples }: ResourceRowProps) {
 }
 
 export function DeviceCard({ device }: { device: Device }) {
-  const style = STATUS_STYLES[device.status];
+  const style = statusToken(device.status);
   const rate = networkRate(device.recentMetrics);
   const recent = device.recentMetrics.slice(-RECENT_SLOTS);
 

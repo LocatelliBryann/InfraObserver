@@ -8,12 +8,12 @@ import {
 } from "lucide-react";
 
 import type { Metric } from "../services/metricsService";
+import { USAGE_LEVEL_FILL, type UsageLevel } from "../design-system";
 
 interface EndpointResourceSummaryProps {
   metric: Metric | null;
 }
 
-type UsageLevel = "ok" | "warning" | "critical";
 
 // Mesmos limites dos alertas do backend (metric.service.ts): a barra fica
 // amarela um pouco antes, para mostrar quem está chegando perto de alertar.
@@ -23,11 +23,6 @@ export const USAGE_THRESHOLDS = {
   disk: { warning: 80, critical: 90 },
 } as const;
 
-const LEVEL_STYLES: Record<UsageLevel, string> = {
-  ok: "bg-emerald-500",
-  warning: "bg-amber-400",
-  critical: "bg-rose-500",
-};
 
 export function formatBytes(value: number | null): string {
   if (value === null) {
@@ -121,7 +116,7 @@ function UsageBar({ label, icon, percent, thresholds, detail }: UsageBarProps) {
           className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-slate-800"
         >
           <div
-            className={`h-full rounded-full transition-[width] duration-500 ${LEVEL_STYLES[level]}`}
+            className={`h-full rounded-full transition-[width] duration-500 ${USAGE_LEVEL_FILL[level]}`}
             style={{ width: `${clamped}%` }}
           />
         </div>

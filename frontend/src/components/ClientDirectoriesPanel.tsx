@@ -8,6 +8,7 @@ import {
 } from "../services/monitoredDirectoriesService";
 import { useDirectoryDraft } from "../hooks/useDirectoryDraft";
 import { DirectoryListEditor } from "./DirectoryListEditor";
+import { button } from "../design-system";
 
 interface ClientDirectoriesPanelProps {
   client: Client;
@@ -113,7 +114,7 @@ export function ClientDirectoriesPanel({ client }: ClientDirectoriesPanelProps) 
           <button
             type="button"
             onClick={startEditing}
-            className="w-fit rounded-lg border border-slate-700 px-3 py-1 text-xs text-slate-300 transition-colors hover:border-cyan-500/60 hover:text-cyan-300"
+            className={`${button("secondary")} w-fit shrink-0`}
           >
             Editar pastas do cliente
           </button>
@@ -204,7 +205,7 @@ export function ClientDirectoriesPanel({ client }: ClientDirectoriesPanelProps) 
               type="button"
               disabled={saving}
               onClick={() => void save()}
-              className="rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50"
+              className={button("primary")}
             >
               Salvar para o cliente
             </button>
@@ -213,7 +214,7 @@ export function ClientDirectoriesPanel({ client }: ClientDirectoriesPanelProps) 
               type="button"
               disabled={saving}
               onClick={() => setEditing(false)}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-600 disabled:opacity-50"
+              className={button("secondary")}
             >
               Cancelar
             </button>

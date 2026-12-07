@@ -16,10 +16,7 @@ import {
   CLIENT_FILTER_PARAM,
   clientFilterToUrlValue,
 } from "../services/clientFilter";
-import type {
-  EndpointHealth,
-  EndpointStatus,
-} from "../services/endpointHealthService";
+import type { EndpointHealth } from "../services/endpointHealthService";
 import type { Endpoint } from "../services/endpointsService";
 import {
   clientsService,
@@ -29,6 +26,7 @@ import {
   type EnrollmentToken,
   type EnrollmentTokenStatus,
 } from "../services/clientsService";
+import { button, statusToken } from "../design-system";
 
 // Opções de validade do token de instalação (em dias; vazio = sem validade).
 export const TOKEN_VALIDITY_OPTIONS = [
@@ -93,11 +91,6 @@ interface ClientsSectionProps {
 const NO_ENDPOINTS: Endpoint[] = [];
 const NO_HEALTH: EndpointHealth[] = [];
 
-const ENDPOINT_STATUS_BADGES: Record<EndpointStatus, { label: string; className: string }> = {
-  ONLINE: { label: "Online", className: "bg-emerald-500/10 text-emerald-400" },
-  ALERT: { label: "Alerta", className: "bg-amber-500/10 text-amber-400" },
-  OFFLINE: { label: "Offline", className: "bg-rose-500/10 text-rose-400" },
-};
 
 export function dashboardLinkForClient(clientId: number): string {
   return `${ROUTES.dashboard}?${CLIENT_FILTER_PARAM}=${clientFilterToUrlValue(clientId)}`;
@@ -184,7 +177,7 @@ export function ClientsSection({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-cyan-500 px-3 py-2 text-sm font-medium text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
+              className={`${button("primary", "md")} shrink-0`}
             >
               <Plus size={16} aria-hidden="true" />
               Adicionar
@@ -326,7 +319,7 @@ function ClientEndpointsPanel({
           {endpoints.map((endpoint) => {
             const id = Number(endpoint.id);
             const status = health.find((item) => item.endpointId === id)?.status ?? "OFFLINE";
-            const badge = ENDPOINT_STATUS_BADGES[status];
+            const statusStyle = statusToken(status);
 
             return (
               <li
@@ -342,8 +335,8 @@ function ClientEndpointsPanel({
                         {endpoint.hostname}
                       </span>
 
-                      <span className={`rounded-full px-2 py-0.5 text-xs ${badge.className}`}>
-                        {badge.label}
+                      <span className={`rounded-full px-2 py-0.5 text-xs ${statusStyle.badge}`}>
+                        {statusStyle.label}
                       </span>
                     </div>
 
@@ -474,7 +467,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
             type="button"
             onClick={() => void handleGenerate()}
             disabled={busy}
-            className="inline-flex items-center gap-1 rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-medium text-slate-950 transition-colors hover:bg-cyan-400 disabled:opacity-50"
+            className={button("primary")}
           >
             <KeyRound size={14} aria-hidden="true" />
             Gerar token
@@ -532,7 +525,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
                           type="button"
                           disabled={busy}
                           onClick={() => void handleRevoke(token.id)}
-                          className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-500 disabled:opacity-50"
+                          className={button("danger")}
                         >
                           Confirmar revogação
                         </button>
@@ -540,7 +533,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
                         <button
                           type="button"
                           onClick={() => setConfirmingTokenId(null)}
-                          className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-600"
+                          className={button("secondary")}
                         >
                           Cancelar
                         </button>
@@ -585,7 +578,7 @@ function EnrollmentTokensPanel({ client, onChanged }: EnrollmentTokensPanelProps
                           type="button"
                           aria-label={`Revogar token ${token.prefix}`}
                           onClick={() => setConfirmingTokenId(token.id)}
-                          className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-rose-500/60 hover:text-rose-400"
+                          className={button("dangerOutline")}
                         >
                           Revogar
                         </button>
@@ -672,7 +665,7 @@ function RevealCopyButton({ label, ariaLabel, reveal }: RevealCopyButtonProps) {
       aria-label={ariaLabel}
       disabled={state === "busy"}
       onClick={() => void handleClick()}
-      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-cyan-500/60 hover:text-cyan-400 disabled:opacity-50"
+      className={button("secondary")}
     >
       {state === "copied" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
       {state === "copied" ? "Copiado" : state === "error" ? "Falhou, tente de novo" : label}
@@ -705,7 +698,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
           type="button"
           aria-label={`Copiar: ${label}`}
           onClick={() => void handleCopy()}
-          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 px-2 py-2 text-xs text-slate-300 hover:border-cyan-500/60 hover:text-cyan-400"
+          className={`${button("secondary", "icon")} shrink-0`}
         >
           {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
           {copied ? "Copiado" : "Copiar"}
