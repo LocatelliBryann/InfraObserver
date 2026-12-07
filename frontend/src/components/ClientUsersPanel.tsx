@@ -9,6 +9,7 @@ import {
   type ClientUser,
 } from "../services/clientUsersService";
 import { EmptyState } from "./EmptyState";
+import { button } from "../design-system";
 
 interface ClientUsersPanelProps {
   client: Client;
@@ -140,7 +141,7 @@ export function ClientUsersPanel({ client }: ClientUsersPanelProps) {
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-1 rounded-lg bg-cyan-500 px-3 py-2 text-sm font-medium text-slate-950 hover:bg-cyan-400 disabled:opacity-50 sm:col-span-3 sm:w-fit"
+          className={`${button("primary", "md")} sm:col-span-3 sm:w-fit`}
         >
           <UserPlus size={16} aria-hidden="true" />
           Criar usuário
@@ -178,14 +179,14 @@ export function ClientUsersPanel({ client }: ClientUsersPanelProps) {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleRemove(user.id)}
-                      className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-500 disabled:opacity-50"
+                      className={button("danger")}
                     >
                       Confirmar remoção
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmingId(null)}
-                      className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-slate-600"
+                      className={button("secondary")}
                     >
                       Cancelar
                     </button>
@@ -195,7 +196,7 @@ export function ClientUsersPanel({ client }: ClientUsersPanelProps) {
                     type="button"
                     aria-label={`Remover ${user.email}`}
                     onClick={() => setConfirmingId(user.id)}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:border-rose-500/60 hover:text-rose-400"
+                    className={`${button("dangerOutline")} shrink-0`}
                   >
                     <Trash2 size={14} aria-hidden="true" />
                     Remover

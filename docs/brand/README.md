@@ -38,12 +38,14 @@ O dashboard usa a mesma fonte (IBM Plex Sans, empacotada pelo `@fontsource-varia
 | Cor | Hex | Uso |
 |---|---|---|
 | Fundo | `#07111E` | Fundo da aplicação |
-| Painel | `#0F1D31` | Cartões e barra lateral, com transparência e desfoque |
+| Painel | `#0F1D31` | Cartões e barra lateral |
 | Verde de sinal | `#1FA971` | Luz do fundo e status online |
 | Verde-água | `#1BC0AB` | Ações, seleção e foco |
 | Âmbar | `#F5B342` | Alertas e disco no gráfico |
 
 Os efeitos (luzes do fundo, radar do cabeçalho, brilho dos cartões que segue o cursor, entrada das seções) param para quem ativou "reduzir movimento" no sistema. O símbolo no dashboard só se desenha uma vez ao abrir a página: o desenho final é o logo original.
+
+Os tokens completos (cores, tipografia, espaço, movimento) e os componentes estão no [Design System](../design-system.md).
 
 ## Regras de uso
 
