@@ -2,6 +2,7 @@ import { Plus, X } from "lucide-react";
 import { useId, type FormEvent } from "react";
 
 import type { DirectoryDraft } from "../hooks/useDirectoryDraft";
+import { button } from "../design-system";
 
 interface DirectoryListEditorProps {
   draft: DirectoryDraft;
@@ -65,7 +66,7 @@ export function DirectoryListEditor({ draft, emptyMessage }: DirectoryListEditor
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-200 hover:border-cyan-500/60 hover:text-cyan-300"
+          className={button("secondary", "field")}
         >
           <Plus size={14} />
           Adicionar

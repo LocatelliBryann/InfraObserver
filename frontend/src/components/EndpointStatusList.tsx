@@ -1,7 +1,5 @@
-import type {
-  EndpointHealth,
-  EndpointStatus,
-} from "../services/endpointHealthService";
+import type { EndpointHealth } from "../services/endpointHealthService";
+import { statusToken } from "../design-system";
 
 interface EndpointStatusListProps {
   health: EndpointHealth[];
@@ -12,28 +10,18 @@ interface EndpointStatusListProps {
   clientNames?: ReadonlyMap<number, string>;
 }
 
-const STATUS_STYLES: Record<
-  EndpointStatus,
-  { label: string; dot: string; badge: string }
-> = {
-  ONLINE: {
-    label: "Online",
-    // Ponto parado: com dezenas de PCs online, um pulso em cada um pesava na
-    // GPU. Só os PCs em alerta pulsam, para chamar atenção.
-    dot: "io-live io-live--still text-emerald-400",
-    badge: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-  },
-  ALERT: {
-    label: "Alerta",
-    dot: "io-live text-amber-400",
-    badge: "border-amber-500/30 bg-amber-500/10 text-amber-400",
-  },
-  OFFLINE: {
-    label: "Offline",
-    dot: "bg-rose-400",
-    badge: "border-rose-500/30 bg-rose-500/10 text-rose-400",
-  },
+// Ponto do status: os PCs em alerta pulsam para chamar atenção. Os online
+// ficam parados: com dezenas de PCs, um pulso em cada um pesava na GPU.
+const LIVE_DOT: Partial<Record<string, string>> = {
+  ONLINE: "io-live io-live--still",
+  ALERT: "io-live",
 };
+
+function statusDot(status: string): string {
+  const token = statusToken(status);
+  const live = LIVE_DOT[status];
+  return live ? `${live} ${token.text}` : token.dot;
+}
 
 // RF06: lista de endpoints com indicador de status (online, alerta, offline).
 export function EndpointStatusList({
@@ -52,7 +40,7 @@ export function EndpointStatusList({
       className="mb-4 grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3"
     >
       {health.map((item) => {
-        const style = STATUS_STYLES[item.status] ?? STATUS_STYLES.OFFLINE;
+        const style = { ...statusToken(item.status), dot: statusDot(item.status) };
         const isActive = item.endpointId === activeEndpointId;
 
         return (

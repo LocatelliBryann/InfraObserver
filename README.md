@@ -128,7 +128,7 @@ Os diagramas C4 (contexto, containers e componentes) e o modelo de dados complet
 |---|---|
 | Agente | Python 3.12, psutil, watchdog, requests, pytest |
 | Backend | Node.js 20, TypeScript, Express 5, Prisma 7, Zod, Vitest, Supertest |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Recharts, Vitest, Testing Library |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4 com [Design System próprio](docs/design-system.md), Recharts, Vitest, Testing Library |
 | Banco de dados | PostgreSQL 16 |
 | Qualidade e CI | GitHub Actions, SonarQube Cloud |
 | Infraestrutura | Docker, Docker Compose, Caddy (HTTPS), Microsoft Azure, Terraform |
@@ -280,7 +280,7 @@ Todo push e pull request passa pelo pipeline de CI: lint, testes dos três módu
 | Módulo | Lint | Testes | Cobertura de linhas |
 |---|---|---|---|
 | Backend | ESLint + typescript-eslint (com checagem de tipos) | 406 (unitários, de rota e de integração com PostgreSQL) | ~95% |
-| Frontend | oxlint (regras de React, hooks, TypeScript e acessibilidade `jsx-a11y`) | 260 (componentes, hooks, serviços e acessibilidade com axe) | ~96% |
+| Frontend | oxlint (regras de React, hooks, TypeScript e acessibilidade `jsx-a11y`) | 267 (componentes, hooks, serviços, Design System e acessibilidade com axe) | ~96% |
 | Agente | Ruff | 273 | ~99% |
 | Infraestrutura (Terraform) | `terraform fmt` + `terraform validate` | 6 (`terraform test` com o provider da Azure simulado: firewall só com 22, 80 e 443, login só por chave, IP fixo, validações) | - |
 | E2E | - | 16 (Playwright: login, dashboard, clientes, acessibilidade WCAG, celular e tablet, cabeçalhos de segurança e cache, com API, banco e o Caddy da produção) | - |
@@ -340,6 +340,7 @@ InfraObserver/
 - [RFC em Markdown](docs/rfc.md)
 - [Agente no Windows](docs/agent-windows.md): instalador, serviço, instalação silenciosa, logs e build do instalador
 - [Guia de deploy em produção (Azure)](docs/deploy.md): ambientes (desenvolvimento, CI e produção), arquitetura de produção, CD, rollback e operação
+- [Design System](docs/design-system.md): cores, tipografia, espaço, movimento e componentes do dashboard, com o contraste de cada par de cores
 - [Infraestrutura como código](infrastructure/terraform/README.md): a VM, a rede e o firewall da Azure em Terraform, com testes e o passo a passo para recriar o ambiente
 - [Observabilidade](docs/observability.md): métricas, logs, alertas e acesso ao Grafana
 - [Validação](docs/validacao.md): teste de carga, consumo do agente, usabilidade (SUS), E2E e piloto

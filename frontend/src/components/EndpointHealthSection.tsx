@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { Metric } from "../services/metricsService";
 import { EndpointResourceSummary } from "./EndpointResourceSummary";
+import { button } from "../design-system";
 
 const STATUS_BADGES: Record<
   string,
@@ -166,7 +167,7 @@ export function RevokeAccessButton({ hostname, onConfirm }: RevokeAccessButtonPr
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="rounded-lg border border-slate-700 px-3 py-1 text-xs text-slate-300 transition-colors hover:border-rose-500/60 hover:text-rose-400"
+        className={button("dangerOutline")}
       >
         Revogar acesso
       </button>
@@ -184,7 +185,7 @@ export function RevokeAccessButton({ hostname, onConfirm }: RevokeAccessButtonPr
           type="button"
           disabled={busy}
           onClick={() => void handleConfirm()}
-          className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-500 disabled:opacity-50"
+          className={button("danger")}
         >
           Confirmar revogação
         </button>
@@ -192,7 +193,7 @@ export function RevokeAccessButton({ hostname, onConfirm }: RevokeAccessButtonPr
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="rounded-lg border border-slate-700 px-3 py-1 text-xs text-slate-300 hover:border-slate-600"
+          className={button("secondary")}
         >
           Cancelar
         </button>
